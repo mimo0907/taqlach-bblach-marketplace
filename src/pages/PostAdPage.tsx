@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ImagePlus, X, CheckCircle2, AlertTriangle, Trash2, Loader2 } from 'lucide-react';
+import { ImagePlus, X, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { fetchCategories, createListing, uploadListingImages } from '@/lib/api';
 import type { Category } from '@/lib/types';
 import { WILAYAS } from '@/lib/constants';

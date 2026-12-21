@@ -144,7 +144,6 @@ export interface AdminCounts {
 
 export async function adminVerifyCode(code: string): Promise<boolean> {
   const base = import.meta.env.VITE_SUPABASE_URL as string;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
   const res = await fetch(`${base}/functions/v1/admin`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -39,7 +39,7 @@ export function ListingsPage() {
     fetchListings({
       search: search || undefined,
       categorySlug: categorySlug || undefined,
-      wilaya: (wilaya || wilayaParam) || undefined,
+      wilaya: wilaya || undefined,
       limit: perPage,
       offset: page * perPage,
     })

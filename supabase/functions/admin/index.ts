@@ -213,7 +213,7 @@ Deno.serve(async (req: Request) => {
     }
 
     return json({ error: "unknown_action" }, 400);
-  } catch (_err) {
+  } catch {
     return json({ error: "server_error" }, 500);
   }
 });
