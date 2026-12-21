@@ -44,18 +44,20 @@ export function HomePage() {
           <div className="w-64 h-64 rounded-full bg-emerald-300 blur-3xl absolute bottom-0 right-10" />
         </div>
         <div className="relative px-6 py-12 md:px-12 md:py-16 text-center space-y-6">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 text-sm font-medium backdrop-blur">
-            السوق الجزائري الأول للبيع والشراء بلا تسجيل
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 text-sm font-medium backdrop-blur">
+            <Sparkles className="w-4 h-4" />
+            سوق جزائري للبيع والشراء بلا تسجيل
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold leading-tight">
             {SITE_NAME}
             <span className="block text-xl md:text-2xl font-medium text-emerald-100 mt-2">
-              بيع واشري — بلا حساب، بلا تعقيد
+              بيع واشري في الجزائر — بلا حساب ولا تعقيد
             </span>
           </h1>
           <div className="max-w-xl mx-auto">
             <SearchBar />
           </div>
+          <p className="text-sm text-emerald-50/90">قلّب على واش تحتاج، وانشر إعلانك مجاناً في دقائق.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-1">
             <button
               onClick={() => navigate('/post')}

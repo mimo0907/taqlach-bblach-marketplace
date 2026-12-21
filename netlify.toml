@@ -1,0 +1,6 @@
+[build]
+command = 'VITE_SITE_URL="${URL:-https://mimo0907.github.io/taqlach-bblach-marketplace}" npm run build'
+publish = "dist"
+
+[build.environment]
+NODE_VERSION = "20"

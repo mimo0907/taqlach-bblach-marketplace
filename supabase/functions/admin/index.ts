@@ -18,6 +18,11 @@ const LISTING_SELECT = `
   category:categories(id, name, slug, icon)
 `;
 
+const clientIp = (req: Request) => {
+  const address = req.headers.get("cf-connecting-ip")?.trim() ?? "";
+  return /^[0-9a-fA-F:.]{1,45}$/.test(address) ? address : null;
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
@@ -27,6 +32,8 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => null);
     const code = body?.code;
     if (typeof code !== "string" || !code) return json({ error: "missing_code" }, 400);
+    const requestIp = clientIp(req);
+    if (!requestIp) return json({ error: "client_ip_unavailable" }, 503);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -36,7 +43,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: ok, error: verifyErr } = await admin.rpc("check_admin_code", {
       provided_code: code,
-      client_ip: "unknown",
+      client_ip: requestIp,
     });
     if (verifyErr) return json({ error: "verify_failed" }, 502);
     if (ok !== true) return json({ error: "invalid_code" }, 401);

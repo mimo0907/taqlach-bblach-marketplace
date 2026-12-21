@@ -4,23 +4,24 @@
 
 ## النسخة الاحتياطية من Supabase
 
-1. افتح Supabase Dashboard للمشروع.
-2. ادخل إلى **Database > Backups** واحفظ نسخة احتياطية يومية أو نقطة زمنية إذا كانت الخطة تدعم ذلك.
-3. نفذ تصديراً محلياً من SQL Editor بالجداول المطلوبة:
+1. قبل تطبيق أي ترحيل، افتح Supabase Dashboard واحفظ نسخة من **Database > Backups** أو فعّل النسخ الآلي بحسب الخطة.
+2. للتصدير المحلي، استخدم `pg_dump` مع عنوان قاعدة البيانات من إعدادات Supabase. لا تضع عنوان الاتصال في المستودع أو في سجل الأوامر المشترك:
 
-```sql
-COPY public.categories TO STDOUT WITH CSV HEADER;
-COPY public.listings TO STDOUT WITH CSV HEADER;
-COPY public.orders TO STDOUT WITH CSV HEADER;
-COPY public.comments TO STDOUT WITH CSV HEADER;
-COPY public.promotion_requests TO STDOUT WITH CSV HEADER;
+```bash
+read -rsp "Supabase database URL: " SUPABASE_DB_URL
+echo
+pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-acl \
+  --exclude-table-data=public.app_settings \
+  --exclude-table-data=public.admin_code_attempts \
+  --file="marketplace-$(date +%F).dump"
+unset SUPABASE_DB_URL
 ```
 
-لا تصدّر `app_settings` ولا رمز الإدارة إلى GitHub.
+ملف النسخة يحتوي بيانات شخصية؛ خزّنه في مساحة خاصة ومشفّرة، ولا ترفعه إلى GitHub. احفظ ملفات الصور من **Storage** كنسخة منفصلة؛ تفريغ قاعدة البيانات لا ينسخ ملفات التخزين نفسها. لا تصدّر `app_settings` أو رمز الإدارة.
 
 ## نسخ رمز المستودع
 
-احتفظ بتصدير Git قبل أي دمج كبير، وأنشئ وسم release بعد كل نسخة مستقرة:
+يُحفظ كود المصدر في فروع Git وطلبات السحب. إنشاء tag أو نشر نسخة إصدار خطوة منفصلة تحتاج موافقة صاحب المشروع:
 
 ```bash
 git switch main
@@ -33,5 +34,4 @@ git push origin v1.0.0
 
 ## الاستعادة
 
-استعد قاعدة البيانات فقط من نسخة Supabase موثقة، ثم نفذ ترحيلات المشروع بالترتيب.
-لا تحذف الجداول أو الصور الموجودة، ولا تعدّل رمز الإدارة من GitHub.
+اختبر الاستعادة أولاً في مشروع Supabase منفصل. ملف `pg_dump` بصيغة custom يحتاج `pg_restore`؛ لا تستعد مباشرة فوق قاعدة الإنتاج، لأن الاستعادة قد تستبدل بياناتها. استعد ملفات Storage من النسخة المنفصلة كذلك. لا تحذف الجداول أو الصور الموجودة، ولا تعدّل رمز الإدارة من GitHub.

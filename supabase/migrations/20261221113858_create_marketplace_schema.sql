@@ -156,7 +156,7 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('listing-images', 'listing-images', true)
 ON CONFLICT (id) DO UPDATE SET
   file_size_limit = 5242880,
-  allowed_mime_types = ARRAY['image/*'];
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
 DROP POLICY IF EXISTS "public_read_listing_images" ON storage.objects;
 CREATE POLICY "public_read_listing_images" ON storage.objects
@@ -166,13 +166,10 @@ DROP POLICY IF EXISTS "public_upload_listing_images" ON storage.objects;
 CREATE POLICY "public_upload_listing_images" ON storage.objects
 FOR INSERT TO anon, authenticated WITH CHECK (
   bucket_id = 'listing-images'
-  AND lower(storage.extension(name)) IN (
-    'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'apng', 'gif', 'webp', 'avif',
-    'heic', 'heif', 'bmp', 'dib', 'tif', 'tiff', 'svg', 'ico', 'cur',
-    'icns', 'jp2', 'jpx', 'j2k', 'jpf', 'jpm', 'j2c', 'jxl', 'tga',
-    'dds', 'exr', 'hdr', 'ppm', 'pgm', 'pbm', 'pnm', 'xbm', 'xpm'
+  AND lower(storage.extension(name)) IN ('jpg', 'jpeg', 'png', 'webp', 'gif', 'avif')
+  AND lower(coalesce(metadata->>'mimetype', '')) IN (
+    'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'
   )
-  AND lower(coalesce(metadata->>'mimetype', '')) LIKE 'image/%'
   AND CASE
     WHEN metadata->>'size' ~ '^[0-9]+$'
       THEN (metadata->>'size')::bigint <= 5242880

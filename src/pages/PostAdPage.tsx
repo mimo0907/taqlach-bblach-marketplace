@@ -7,6 +7,7 @@ import { href } from '@/lib/router';
 
 const MAX_IMAGES = 5;
 const MAX_SIZE_MB = 5;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
 
 export function PostAdPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -24,9 +25,12 @@ export function PostAdPage() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
+  const [categoriesError, setCategoriesError] = useState('');
 
   useEffect(() => {
-    fetchCategories().then(setCategories).catch(() => undefined);
+    fetchCategories()
+      .then(setCategories)
+      .catch(() => setCategoriesError('تعذر تحميل التصنيفات. حدّث الصفحة أو حاول لاحقاً.'));
   }, []);
 
   useEffect(() => {
@@ -39,7 +43,10 @@ export function PostAdPage() {
     if (!list) return;
     const valid: File[] = [];
     for (const f of Array.from(list)) {
-      if (!f.type.startsWith('image/')) continue;
+      if (!ALLOWED_IMAGE_TYPES.has(f.type.toLowerCase())) {
+        setError(`نوع الصورة «${f.name}» غير مدعوم. استعمل JPG أو PNG أو WebP أو GIF أو AVIF.`);
+        continue;
+      }
       if (f.size > MAX_SIZE_MB * 1024 * 1024) {
         setError(`الصورة «${f.name}» أكبر من ${MAX_SIZE_MB} ميغا. اختر صورة أصغر.`);
         continue;
@@ -121,6 +128,7 @@ export function PostAdPage() {
       </div>
 
       <form onSubmit={submit} className="bg-white rounded-2xl border border-stone-200 p-6 space-y-5">
+        {categoriesError && <p role="alert" className="text-sm text-red-600">{categoriesError}</p>}
         <label className="block">
           <span className="text-sm font-semibold text-stone-700">عنوان الإعلان *</span>
           <input
@@ -212,7 +220,7 @@ export function PostAdPage() {
                 <span className="text-[11px] text-stone-500">أضف صورة</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                   multiple
                   className="hidden"
                   onChange={(e) => {
@@ -223,7 +231,7 @@ export function PostAdPage() {
               </label>
             )}
           </div>
-          <p className="text-[11px] text-stone-400 mt-1.5">JPG أو PNG — أقصى {MAX_SIZE_MB} ميغا للصورة.</p>
+          <p className="text-[11px] text-stone-400 mt-1.5">JPG أو PNG أو WebP أو GIF أو AVIF — أقصى {MAX_SIZE_MB} ميغابايت للصورة.</p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
@@ -244,6 +252,7 @@ export function PostAdPage() {
               required
               dir="ltr"
               inputMode="tel"
+              minLength={6}
               maxLength={20}
               placeholder="0555 12 34 56"
               value={form.seller_phone}
@@ -262,7 +271,7 @@ export function PostAdPage() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || categories.length === 0 || Boolean(categoriesError)}
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}

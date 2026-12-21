@@ -20,6 +20,22 @@ export interface ListingFilters {
   offset?: number;
 }
 
+const listingImageTypes: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+};
+
+const isAllowedListingImage = (file: File): boolean => {
+  const expectedExtension = listingImageTypes[file.type.toLowerCase()];
+  const actualExtension = file.name.split('.').pop()?.toLowerCase();
+  return Boolean(expectedExtension && actualExtension && (
+    actualExtension === expectedExtension || (expectedExtension === 'jpg' && actualExtension === 'jpeg')
+  ));
+};
+
 const listingSelection = `
   id, title, description, price, wilaya, category_id, seller_name, seller_phone,
   images, status, rejection_reason, created_at, updated_at,
@@ -145,7 +161,13 @@ export async function createPromotionRequest(input: PromotionRequestInput): Prom
 export async function uploadListingImages(files: File[]): Promise<string[]> {
   const urls: string[] = [];
   for (const file of files) {
-    const ext = file.name.split('.').pop() || 'jpg';
+    if (!isAllowedListingImage(file)) {
+      throw new Error('Unsupported listing image type.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Listing image exceeds the 5 MiB limit.');
+    }
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const path = `${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage
       .from('listing-images')

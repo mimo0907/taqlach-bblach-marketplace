@@ -74,12 +74,12 @@ export function AdminPage() {
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
             body: JSON.stringify({ code, action: 'list_categories' }),
           });
-          if (res.ok) {
-            const body = await res.json();
-            if (Array.isArray(body.categories)) setCategories(body.categories);
-          }
-        } catch {
-          // non-fatal
+          if (!res.ok) throw new Error('تعذر تحميل التصنيفات.');
+          const body = await res.json();
+          if (!Array.isArray(body.categories)) throw new Error('استجابة التصنيفات غير صالحة.');
+          setCategories(body.categories);
+        } catch (error) {
+          setDataError(error instanceof Error ? error.message : 'تعذر تحميل التصنيفات.');
         }
       })();
     }
@@ -118,13 +118,13 @@ export function AdminPage() {
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
           body: JSON.stringify({ code, action: 'list_categories' }),
         });
-        if (res.ok) {
-          const body = await res.json();
-          if (Array.isArray(body.categories)) setCategories(body.categories);
-        }
+        if (!res.ok) throw new Error('تعذر تحديث التصنيفات.');
+        const body = await res.json();
+        if (!Array.isArray(body.categories)) throw new Error('استجابة التصنيفات غير صالحة.');
+        setCategories(body.categories);
       }
-    } catch {
-      setDataError('فشل تنفيذ العملية. حاول مجدداً.');
+    } catch (error) {
+      setDataError(error instanceof Error ? error.message : 'فشل تنفيذ العملية. حاول مجدداً.');
     } finally {
       setBusyId('');
     }
@@ -164,6 +164,9 @@ export function AdminPage() {
             </span>
             <h1 className="text-xl font-extrabold text-stone-900">لوحة الإدارة</h1>
             <p className="text-sm text-stone-500">أدخل رمز الإدارة للمتابعة</p>
+            <p className="text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+              لأول دخول أو إذا تم تعطيل الرمز الافتراضي، يجب على صاحب المشروع تعيين رمز قوي من Supabase قبل تسجيل الدخول.
+            </p>
           </div>
           <input
             required

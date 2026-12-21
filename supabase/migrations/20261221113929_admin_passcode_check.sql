@@ -6,7 +6,7 @@
 
 2. New Functions
 - `check_admin_code(provided_code text, client_ip text)` returns boolean: compares the
-  provided code with a rate limit (max 10 failed checks per client IP per hour).
+  provided code with a rate limit (max 10 failed checks per trusted rate-limit key per hour).
 - `set_admin_code(new_code text)`: updates the stored passcode (admin edge function only).
 
 3. Security
@@ -42,6 +42,8 @@ BEGIN
     ELSE 'unknown'
   END;
 
+  PERFORM pg_advisory_xact_lock(hashtext(request_ip));
+
   SELECT count(*) INTO failed_last_hour
   FROM admin_code_attempts
   WHERE ip = request_ip
@@ -53,7 +55,7 @@ BEGIN
 
   SELECT admin_code INTO stored FROM app_settings WHERE id = true;
 
-  IF stored IS NULL OR stored = '' THEN
+  IF stored IS NULL OR length(stored) < 16 THEN
     RETURN false;
   END IF;
 

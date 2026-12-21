@@ -64,7 +64,10 @@ export function PromotePage() {
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       <div className="bg-white rounded-3xl border border-stone-200 p-6 md:p-8">
         <h1 className="text-2xl font-extrabold text-stone-900">روّج لموقعك أو إعلانك</h1>
-        <p className="text-sm text-stone-500 mt-2">شارك الموقع أو اطلب ظهوراً مدفوعاً عبر الحسابات الرسمية.</p>
+        <p className="text-sm text-stone-500 mt-2">شارك الموقع أو أرسل طلباً للترويج عبر حساباتنا.</p>
+        <p className="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs leading-relaxed text-amber-900">
+          إرسال الطلب مجاني ولا يعني بدء حملة مدفوعة. سيتواصل معك فريق الإدارة لتأكيد السعر والمدة والتفاصيل قبل أي اتفاق أو دفع.
+        </p>
 
         <div className="mt-5 grid sm:grid-cols-2 gap-3">
           <button type="button" onClick={share} className="inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-stone-900 text-white font-bold text-sm">
@@ -88,14 +91,14 @@ export function PromotePage() {
         <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center space-y-3">
           <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-600" />
           <h2 className="text-xl font-extrabold text-stone-900">تم إرسال طلب الترويج</h2>
-          <p className="text-sm text-stone-500">سيتواصل معك فريق الإدارة لتأكيد السعر والمدة والمنصة.</p>
+          <p className="text-sm text-stone-500">سيتواصل معك فريق الإدارة لتأكيد السعر والمدة والمنصة قبل بدء أي ترويج.</p>
         </div>
       ) : (
         <form onSubmit={submit} className="bg-white rounded-3xl border border-stone-200 p-6 md:p-8 space-y-4">
           <h2 className="font-extrabold text-stone-900">طلب ترويج إعلان أو صفحة</h2>
           <div className="grid sm:grid-cols-2 gap-3">
-            <label className="block"><span className="text-sm font-semibold text-stone-700">الاسم *</span><input required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300" /></label>
-            <label className="block"><span className="text-sm font-semibold text-stone-700">رقم الهاتف *</span><input required inputMode="tel" maxLength={20} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300" /></label>
+            <label className="block"><span className="text-sm font-semibold text-stone-700">الاسم *</span><input required minLength={2} maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300" /></label>
+            <label className="block"><span className="text-sm font-semibold text-stone-700">رقم الهاتف *</span><input required inputMode="tel" minLength={6} maxLength={20} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300" /></label>
           </div>
           <label className="block"><span className="text-sm font-semibold text-stone-700">المنصة المطلوبة *</span>
             <select required value={form.platform} onChange={(e) => setForm({ ...form, platform: e.target.value as typeof form.platform })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300">

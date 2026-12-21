@@ -79,6 +79,10 @@ INSERT INTO app_settings (id, admin_code)
 VALUES (true, '')
 ON CONFLICT (id) DO NOTHING;
 
+UPDATE app_settings
+SET admin_code = ''
+WHERE id = true AND admin_code = 'admin1234';
+
 INSERT INTO categories (name, slug, icon, sort_order) VALUES
   ('إلكترونيات', 'electronics', 'tv', 1),
   ('هواتف وأجهزة لوحية', 'phones', 'phone', 2),
@@ -132,10 +136,12 @@ DECLARE
   failed_last_hour int;
   request_ip text;
 BEGIN
-  request_ip := CASE
-    WHEN client_ip ~ '^[0-9a-fA-F:.]{1,45}$' THEN client_ip
-    ELSE 'unknown'
-  END;
+  IF client_ip IS NULL OR client_ip !~ '^[0-9a-fA-F:.]{1,45}$' THEN
+    RETURN false;
+  END IF;
+  request_ip := client_ip;
+
+  PERFORM pg_advisory_xact_lock(hashtext(request_ip));
 
   SELECT count(*) INTO failed_last_hour
   FROM admin_code_attempts
@@ -148,7 +154,7 @@ BEGIN
 
   SELECT admin_code INTO stored FROM app_settings WHERE id = true;
 
-  IF stored IS NULL OR stored = '' THEN
+  IF stored IS NULL OR length(stored) < 16 THEN
     RETURN false;
   END IF;
 
@@ -201,11 +207,27 @@ FOR SELECT TO anon, authenticated USING (status = 'approved');
 
 DROP POLICY IF EXISTS "public_insert_pending_listings" ON listings;
 CREATE POLICY "public_insert_pending_listings" ON listings
-FOR INSERT TO anon, authenticated WITH CHECK (status = 'pending');
+FOR INSERT TO anon, authenticated WITH CHECK (
+  status = 'pending'
+  AND char_length(trim(title)) BETWEEN 1 AND 120
+  AND char_length(description) <= 2000
+  AND char_length(trim(seller_name)) BETWEEN 1 AND 80
+  AND char_length(trim(seller_phone)) BETWEEN 6 AND 20
+  AND (price IS NULL OR price >= 0)
+  AND CASE
+    WHEN jsonb_typeof(images) = 'array' THEN jsonb_array_length(images) <= 5
+    ELSE false
+  END
+);
 
 DROP POLICY IF EXISTS "public_insert_orders" ON orders;
 CREATE POLICY "public_insert_orders" ON orders
-FOR INSERT TO anon, authenticated WITH CHECK (true);
+FOR INSERT TO anon, authenticated WITH CHECK (
+  char_length(trim(buyer_name)) BETWEEN 1 AND 80
+  AND char_length(trim(buyer_phone)) BETWEEN 6 AND 20
+  AND char_length(coalesce(note, '')) <= 2000
+  AND quantity > 0
+);
 
 DROP POLICY IF EXISTS "public_read_comments" ON comments;
 CREATE POLICY "public_read_comments" ON comments
@@ -213,7 +235,11 @@ FOR SELECT TO anon, authenticated USING (status = 'approved');
 
 DROP POLICY IF EXISTS "public_insert_comments" ON comments;
 CREATE POLICY "public_insert_comments" ON comments
-FOR INSERT TO anon, authenticated WITH CHECK (status = 'approved');
+FOR INSERT TO anon, authenticated WITH CHECK (
+  status = 'approved'
+  AND char_length(trim(author_name)) BETWEEN 1 AND 80
+  AND char_length(trim(body)) BETWEEN 1 AND 2000
+);
 
 DROP POLICY IF EXISTS "public_insert_promotion_requests" ON promotion_requests;
 CREATE POLICY "public_insert_promotion_requests" ON promotion_requests
@@ -241,7 +267,7 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('listing-images', 'listing-images', true)
 ON CONFLICT (id) DO UPDATE SET
   file_size_limit = 5242880,
-  allowed_mime_types = ARRAY['image/*'];
+  allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
 DROP POLICY IF EXISTS "public_read_listing_images" ON storage.objects;
 CREATE POLICY "public_read_listing_images" ON storage.objects
@@ -251,13 +277,10 @@ DROP POLICY IF EXISTS "public_upload_listing_images" ON storage.objects;
 CREATE POLICY "public_upload_listing_images" ON storage.objects
 FOR INSERT TO anon, authenticated WITH CHECK (
   bucket_id = 'listing-images'
-  AND lower(storage.extension(name)) IN (
-    'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'apng', 'gif', 'webp', 'avif',
-    'heic', 'heif', 'bmp', 'dib', 'tif', 'tiff', 'svg', 'ico', 'cur',
-    'icns', 'jp2', 'jpx', 'j2k', 'jpf', 'jpm', 'j2c', 'jxl', 'tga',
-    'dds', 'exr', 'hdr', 'ppm', 'pgm', 'pbm', 'pnm', 'xbm', 'xpm'
+  AND lower(storage.extension(name)) IN ('jpg', 'jpeg', 'png', 'webp', 'gif', 'avif')
+  AND lower(coalesce(metadata->>'mimetype', '')) IN (
+    'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'
   )
-  AND lower(coalesce(metadata->>'mimetype', '')) LIKE 'image/%'
   AND CASE
     WHEN metadata->>'size' ~ '^[0-9]+$'
       THEN (metadata->>'size')::bigint <= 5242880

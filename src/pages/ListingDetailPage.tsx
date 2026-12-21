@@ -308,6 +308,8 @@ export function ListingDetailPage({ listingId }: Props) {
                   <span className="text-xs font-semibold text-stone-600">الاسم الكامل *</span>
                   <input
                     required
+                    minLength={2}
+                    maxLength={80}
                     value={order.buyer_name}
                     onChange={(e) => setOrder({ ...order, buyer_name: e.target.value })}
                     className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -319,6 +321,8 @@ export function ListingDetailPage({ listingId }: Props) {
                     required
                     dir="ltr"
                     inputMode="tel"
+                    minLength={6}
+                    maxLength={20}
                     value={order.buyer_phone}
                     onChange={(e) => setOrder({ ...order, buyer_phone: e.target.value })}
                     placeholder="05 / 06 / 07…"
@@ -388,6 +392,8 @@ export function ListingDetailPage({ listingId }: Props) {
             <h3 className="font-bold text-sm text-stone-900">أضف تعليقاً</h3>
             <input
               required
+              minLength={2}
+              maxLength={80}
               placeholder="اسمك"
               value={commentForm.author_name}
               onChange={(e) => setCommentForm({ ...commentForm, author_name: e.target.value })}
@@ -396,6 +402,7 @@ export function ListingDetailPage({ listingId }: Props) {
             <textarea
               required
               rows={3}
+              maxLength={2000}
               placeholder="اكتب تعليقك…"
               value={commentForm.body}
               onChange={(e) => setCommentForm({ ...commentForm, body: e.target.value })}
