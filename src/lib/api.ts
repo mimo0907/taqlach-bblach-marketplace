@@ -1,5 +1,16 @@
 import { supabase } from './supabase';
-import type { Category, Comment, CommentInput, Listing, ListingStatus, Order, OrderInput, OrderStatus } from './types';
+import type {
+  Category,
+  Comment,
+  CommentInput,
+  Listing,
+  ListingStatus,
+  Order,
+  OrderInput,
+  OrderStatus,
+  PromotionRequest,
+  PromotionRequestInput,
+} from './types';
 
 export interface ListingFilters {
   search?: string;
@@ -8,6 +19,22 @@ export interface ListingFilters {
   limit?: number;
   offset?: number;
 }
+
+const listingImageTypes: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+};
+
+const isAllowedListingImage = (file: File): boolean => {
+  const expectedExtension = listingImageTypes[file.type.toLowerCase()];
+  const actualExtension = file.name.split('.').pop()?.toLowerCase();
+  return Boolean(expectedExtension && actualExtension && (
+    actualExtension === expectedExtension || (expectedExtension === 'jpg' && actualExtension === 'jpeg')
+  ));
+};
 
 const listingSelection = `
   id, title, description, price, wilaya, category_id, seller_name, seller_phone,
@@ -27,15 +54,23 @@ export async function fetchCategories(): Promise<Category[]> {
 export async function fetchListings(filters: ListingFilters = {}): Promise<{ items: Listing[]; count: number }> {
   let query = supabase
     .from('listings')
-    .select(listingSelection, { count: 'exact' })
+    .select(
+      filters.categorySlug
+        ? listingSelection.replace('category:categories(', 'category:categories!inner(')
+        : listingSelection,
+      { count: 'exact' },
+    )
     .eq('status', 'approved')
     .order('created_at', { ascending: false });
 
   if (filters.categorySlug) query = query.eq('category.slug', filters.categorySlug);
   if (filters.wilaya) query = query.eq('wilaya', filters.wilaya);
   if (filters.search) {
-    const term = `%${filters.search.replace(/[%,]/g, '')}%`;
-    query = query.or(`title.ilike.${term},description.ilike.${term}`);
+    const search = filters.search.replace(/[%_,()"\\]/g, '').trim();
+    if (search) {
+      const term = `%${search}%`;
+      query = query.or(`title.ilike.${term},description.ilike.${term}`);
+    }
   }
 
   const from = filters.offset ?? 0;
@@ -112,10 +147,27 @@ export async function createComment(input: CommentInput): Promise<void> {
   if (error) throw error;
 }
 
+export async function createPromotionRequest(input: PromotionRequestInput): Promise<void> {
+  const { error } = await supabase.from('promotion_requests').insert({
+    name: input.name,
+    phone: input.phone,
+    platform: input.platform,
+    listing_id: input.listing_id || null,
+    note: input.note || '',
+  });
+  if (error) throw error;
+}
+
 export async function uploadListingImages(files: File[]): Promise<string[]> {
   const urls: string[] = [];
   for (const file of files) {
-    const ext = file.name.split('.').pop() || 'jpg';
+    if (!isAllowedListingImage(file)) {
+      throw new Error('Unsupported listing image type.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Listing image exceeds the 5 MiB limit.');
+    }
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const path = `${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage
       .from('listing-images')
@@ -140,6 +192,7 @@ export interface AdminCounts {
   orders: number;
   newOrders: number;
   comments: number;
+  promotions: number;
 }
 
 export async function adminVerifyCode(code: string): Promise<boolean> {
@@ -158,6 +211,7 @@ export async function adminFetchAll(code: string): Promise<{
   listings: Listing[];
   orders: Order[];
   comments: Comment[];
+  promotions: PromotionRequest[];
   counts: AdminCounts;
 }> {
   const base = import.meta.env.VITE_SUPABASE_URL as string;

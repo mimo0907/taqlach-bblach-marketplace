@@ -20,11 +20,14 @@ export function ListingsPage() {
   const [wilaya, setWilaya] = useState(wilayaParam);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [categoriesError, setCategoriesError] = useState('');
 
   const perPage = 24;
 
   useEffect(() => {
-    fetchCategories().then(setCategories).catch(() => undefined);
+    fetchCategories()
+      .then(setCategories)
+      .catch(() => setCategoriesError('تعذر تحميل التصنيفات. يمكنك متابعة تصفح الإعلانات أو المحاولة لاحقاً.'));
   }, []);
 
   useEffect(() => {
@@ -103,6 +106,7 @@ export function ListingsPage() {
             </button>
           ))}
         </div>
+        {categoriesError && <p role="alert" className="text-sm text-red-600">{categoriesError}</p>}
         <div className="flex items-center gap-2">
           <label className="text-sm font-semibold text-stone-700">الولاية:</label>
           <select

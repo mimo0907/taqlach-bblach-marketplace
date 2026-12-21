@@ -10,6 +10,10 @@ export const WILAYAS = [
   'المسيلة', 'معسكر', 'ورقلة', 'وهران', 'البيض', 'إليزي', 'برج بوعريريج', 'بومرداس', 'الطارف',
   'تندوف', 'تيسمسيلت', 'الوادي', 'خنشلة', 'سوق أهراس', 'تيبازة', 'ميلة', 'عين الدفلى', 'النعامة',
   'عين تموشنت', 'غرداية', 'غليزان',
+  'تيميمون', 'برج باجي مختار', 'أولاد جلال', 'بني عباس', 'إن صالح', 'إن قزام', 'تقرت', 'جانت',
+  'المغير', 'المنيعة',
+  'آفلو', 'بريكة', 'القنطرة', 'بوسعادة', 'بئر العاتر', 'العريشة', 'قصر الشلالة', 'عين وسارة',
+  'مسعد', 'قصر البخاري', 'الأبيض سيدي الشيخ',
 ];
 
 export const formatPrice = (price: number | null | undefined): string => {
@@ -23,6 +27,13 @@ export const formatDate = (iso: string): string => {
   } catch {
     return iso.slice(0, 10);
   }
+};
+
+export const SOCIAL_LINKS = {
+  facebook: (import.meta.env.VITE_FACEBOOK_URL as string | undefined)?.trim() || 'https://www.facebook.com/share/1EmSDA5iTG/',
+  instagram: (import.meta.env.VITE_INSTAGRAM_URL as string | undefined)?.trim() || 'https://www.instagram.com/ran698ia',
+  tiktok: (import.meta.env.VITE_TIKTOK_URL as string | undefined)?.trim() || 'https://vt.tiktok.com/ZSGWMA9QP/',
+  whatsapp: (import.meta.env.VITE_WHATSAPP_URL as string | undefined)?.trim() || 'https://wa.me/213793599508',
 };
 
 export const wilayaCode = (wilaya: string | null | undefined): string => {

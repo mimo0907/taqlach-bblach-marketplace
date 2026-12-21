@@ -18,6 +18,11 @@ const LISTING_SELECT = `
   category:categories(id, name, slug, icon)
 `;
 
+const clientIp = (req: Request) => {
+  const address = req.headers.get("cf-connecting-ip")?.trim() ?? "";
+  return /^[0-9a-fA-F:.]{1,45}$/.test(address) ? address : null;
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: corsHeaders });
 
@@ -27,6 +32,8 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => null);
     const code = body?.code;
     if (typeof code !== "string" || !code) return json({ error: "missing_code" }, 400);
+    const requestIp = clientIp(req);
+    if (!requestIp) return json({ error: "client_ip_unavailable" }, 503);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -34,9 +41,9 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // Verify passcode via RPC (includes rate limiting).
     const { data: ok, error: verifyErr } = await admin.rpc("check_admin_code", {
       provided_code: code,
+      client_ip: requestIp,
     });
     if (verifyErr) return json({ error: "verify_failed" }, 502);
     if (ok !== true) return json({ error: "invalid_code" }, 401);
@@ -48,7 +55,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "data") {
-      const [listingsRes, ordersRes, commentsRes] = await Promise.all([
+      const [listingsRes, ordersRes, commentsRes, promotionsRes] = await Promise.all([
         admin.from("listings").select(LISTING_SELECT).order("created_at", { ascending: false }).limit(500),
         admin
           .from("orders")
@@ -56,15 +63,17 @@ Deno.serve(async (req: Request) => {
           .order("created_at", { ascending: false })
           .limit(500),
         admin.from("comments").select("*").order("created_at", { ascending: false }).limit(500),
+        admin.from("promotion_requests").select("*").order("created_at", { ascending: false }).limit(500),
       ]);
 
-      if (listingsRes.error || ordersRes.error || commentsRes.error) {
+      if (listingsRes.error || ordersRes.error || commentsRes.error || promotionsRes.error) {
         return json({ error: "data_failed" }, 500);
       }
 
       const listings = listingsRes.data ?? [];
       const orders = ordersRes.data ?? [];
       const comments = commentsRes.data ?? [];
+      const promotions = promotionsRes.data ?? [];
 
       return json({
         listings,
@@ -77,13 +86,15 @@ Deno.serve(async (req: Request) => {
           orders: orders.length,
           newOrders: orders.filter((o: { status: string }) => o.status === "new").length,
           comments: comments.length,
+          promotions: promotions.filter((p: { status: string }) => p.status === "new").length,
         },
+        promotions,
       });
     }
 
     if (action === "set_admin_code") {
       const newCode = body.new_code;
-      if (typeof newCode !== "string" || newCode.length < 6) {
+      if (typeof newCode !== "string" || newCode.length < 16 || newCode.length > 128) {
         return json({ error: "weak_code" }, 400);
       }
       const { error } = await admin.rpc("set_admin_code", { new_code: newCode });
@@ -162,6 +173,24 @@ Deno.serve(async (req: Request) => {
       const commentId = body.comment_id;
       if (typeof commentId !== "string") return json({ error: "bad_payload" }, 400);
       const { error } = await admin.from("comments").delete().eq("id", commentId);
+      if (error) return json({ error: "delete_failed" }, 500);
+      return json({ ok: true });
+    }
+
+    if (action === "set_promotion_status") {
+      const { promotion_id, status } = body;
+      if (typeof promotion_id !== "string" || !["new", "contacted", "completed", "cancelled"].includes(status)) {
+        return json({ error: "bad_payload" }, 400);
+      }
+      const { error } = await admin.from("promotion_requests").update({ status }).eq("id", promotion_id);
+      if (error) return json({ error: "update_failed" }, 500);
+      return json({ ok: true });
+    }
+
+    if (action === "delete_promotion") {
+      const promotionId = body.promotion_id;
+      if (typeof promotionId !== "string") return json({ error: "bad_payload" }, 400);
+      const { error } = await admin.from("promotion_requests").delete().eq("id", promotionId);
       if (error) return json({ error: "delete_failed" }, 500);
       return json({ ok: true });
     }
