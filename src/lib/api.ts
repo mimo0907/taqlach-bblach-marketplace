@@ -1,5 +1,16 @@
 import { supabase } from './supabase';
-import type { Category, Comment, CommentInput, Listing, ListingStatus, Order, OrderInput, OrderStatus } from './types';
+import type {
+  Category,
+  Comment,
+  CommentInput,
+  Listing,
+  ListingStatus,
+  Order,
+  OrderInput,
+  OrderStatus,
+  PromotionRequest,
+  PromotionRequestInput,
+} from './types';
 
 export interface ListingFilters {
   search?: string;
@@ -120,6 +131,17 @@ export async function createComment(input: CommentInput): Promise<void> {
   if (error) throw error;
 }
 
+export async function createPromotionRequest(input: PromotionRequestInput): Promise<void> {
+  const { error } = await supabase.from('promotion_requests').insert({
+    name: input.name,
+    phone: input.phone,
+    platform: input.platform,
+    listing_id: input.listing_id || null,
+    note: input.note || '',
+  });
+  if (error) throw error;
+}
+
 export async function uploadListingImages(files: File[]): Promise<string[]> {
   const urls: string[] = [];
   for (const file of files) {
@@ -148,6 +170,7 @@ export interface AdminCounts {
   orders: number;
   newOrders: number;
   comments: number;
+  promotions: number;
 }
 
 export async function adminVerifyCode(code: string): Promise<boolean> {
@@ -166,6 +189,7 @@ export async function adminFetchAll(code: string): Promise<{
   listings: Listing[];
   orders: Order[];
   comments: Comment[];
+  promotions: PromotionRequest[];
   counts: AdminCounts;
 }> {
   const base = import.meta.env.VITE_SUPABASE_URL as string;

@@ -63,6 +63,17 @@ CREATE TABLE IF NOT EXISTS admin_code_attempts (
   attempt_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS promotion_requests (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  phone text NOT NULL,
+  platform text NOT NULL CHECK (platform IN ('facebook', 'instagram', 'tiktok', 'whatsapp')),
+  listing_id text,
+  note text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'completed', 'cancelled')),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- ---------- 2) البيانات الأولية ----------
 INSERT INTO app_settings (id, admin_code)
 VALUES (true, '')
@@ -88,6 +99,8 @@ CREATE INDEX IF NOT EXISTS idx_listings_status_created ON listings (status, crea
 CREATE INDEX IF NOT EXISTS idx_listings_category ON listings (category_id);
 CREATE INDEX IF NOT EXISTS idx_orders_listing ON orders (listing_id);
 CREATE INDEX IF NOT EXISTS idx_comments_listing ON comments (listing_id);
+CREATE INDEX IF NOT EXISTS idx_promotion_requests_status_created
+  ON promotion_requests (status, created_at DESC);
 
 -- ---------- 4) دالة تحديث وقت التعديل ----------
 CREATE OR REPLACE FUNCTION set_updated_at()
@@ -175,6 +188,7 @@ ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_code_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE promotion_requests ENABLE ROW LEVEL SECURITY;
 
 -- ---------- 7) السياسات ----------
 DROP POLICY IF EXISTS "public_read_categories" ON categories;
@@ -201,6 +215,14 @@ DROP POLICY IF EXISTS "public_insert_comments" ON comments;
 CREATE POLICY "public_insert_comments" ON comments
 FOR INSERT TO anon, authenticated WITH CHECK (status = 'approved');
 
+DROP POLICY IF EXISTS "public_insert_promotion_requests" ON promotion_requests;
+CREATE POLICY "public_insert_promotion_requests" ON promotion_requests
+FOR INSERT TO anon, authenticated WITH CHECK (
+  char_length(trim(name)) BETWEEN 1 AND 80
+  AND char_length(trim(phone)) BETWEEN 6 AND 20
+  AND char_length(coalesce(note, '')) <= 2000
+);
+
 -- app_settings و admin_code_attempts: بلا سياسات — مقفولان تماماً على الجمهور،
 -- تصل إليهما فقط service_role (دوال الإدارة الخلفية).
 
@@ -209,6 +231,8 @@ GRANT SELECT ON categories, listings TO anon, authenticated;
 GRANT INSERT (title, description, price, wilaya, category_id, seller_name, seller_phone, images) ON listings TO anon, authenticated;
 GRANT INSERT (listing_id, buyer_name, buyer_phone, quantity, note) ON orders TO anon, authenticated;
 GRANT SELECT, INSERT (listing_id, author_name, body) ON comments TO anon, authenticated;
+REVOKE ALL ON promotion_requests FROM anon, authenticated;
+GRANT INSERT (name, phone, platform, listing_id, note) ON promotion_requests TO anon, authenticated;
 GRANT ALL ON admin_code_attempts TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
 

@@ -29,6 +29,13 @@ export const formatDate = (iso: string): string => {
   }
 };
 
+export const SOCIAL_LINKS = {
+  facebook: (import.meta.env.VITE_FACEBOOK_URL as string | undefined)?.trim() || 'https://www.facebook.com/share/1EmSDA5iTG/',
+  instagram: (import.meta.env.VITE_INSTAGRAM_URL as string | undefined)?.trim() || 'https://www.instagram.com/ran698ia',
+  tiktok: (import.meta.env.VITE_TIKTOK_URL as string | undefined)?.trim() || 'https://vt.tiktok.com/ZSGWMA9QP/',
+  whatsapp: (import.meta.env.VITE_WHATSAPP_URL as string | undefined)?.trim() || 'https://wa.me/213793599508',
+};
+
 export const wilayaCode = (wilaya: string | null | undefined): string => {
   if (!wilaya) return '';
   const idx = WILAYAS.indexOf(wilaya);

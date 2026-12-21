@@ -1,6 +1,6 @@
 import { Search, ShoppingCart, LayoutDashboard, Menu, X, Store } from 'lucide-react';
 import { useState } from 'react';
-import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import { SOCIAL_LINKS, SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 import { href } from '@/lib/router';
 
 export function Header() {
@@ -10,6 +10,7 @@ export function Header() {
     { to: '/', label: 'الرئيسية' },
     { to: '/listings', label: 'كل الإعلانات' },
     { to: '/post', label: 'نشر إعلان' },
+    { to: '/promote', label: 'روّج لموقعك' },
   ];
 
   return (
@@ -133,6 +134,8 @@ export function Footer() {
             <li><a className="hover:text-emerald-400 transition-colors" href={href('/')}>الرئيسية</a></li>
             <li><a className="hover:text-emerald-400 transition-colors" href={href('/listings')}>كل الإعلانات</a></li>
             <li><a className="hover:text-emerald-400 transition-colors" href={href('/post')}>نشر إعلان جديد</a></li>
+            <li><a className="hover:text-emerald-400 transition-colors" href={href('/promote')}>روّج لموقعك</a></li>
+            <li><a className="hover:text-emerald-400 transition-colors" href={href('/privacy')}>سياسة الخصوصية</a></li>
             <li><a className="hover:text-emerald-400 transition-colors" href={href('/admin')}>لوحة الإدارة</a></li>
           </ul>
         </div>
@@ -141,6 +144,12 @@ export function Footer() {
           <p className="text-sm leading-relaxed text-stone-400">
             كل الإعلانات تُراجع من طرف فريق الإدارة قبل النشر. التواصل والاتفاق يتم مباشرة بين البائع والمشتري عبر واتساب.
           </p>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {SOCIAL_LINKS.facebook && <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded-lg bg-stone-800 hover:text-emerald-400">Facebook</a>}
+            {SOCIAL_LINKS.instagram && <a href={SOCIAL_LINKS.instagram} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded-lg bg-stone-800 hover:text-emerald-400">Instagram</a>}
+            {SOCIAL_LINKS.tiktok && <a href={SOCIAL_LINKS.tiktok} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded-lg bg-stone-800 hover:text-emerald-400">TikTok</a>}
+            {SOCIAL_LINKS.whatsapp && <a href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noreferrer" className="text-xs px-3 py-1.5 rounded-lg bg-stone-800 hover:text-emerald-400">WhatsApp</a>}
+          </div>
         </div>
       </div>
       <div className="border-t border-stone-800 py-4 text-center text-xs text-stone-500">

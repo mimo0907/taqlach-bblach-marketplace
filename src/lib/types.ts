@@ -62,3 +62,22 @@ export interface CommentInput {
   author_name: string;
   body: string;
 }
+
+export interface PromotionRequestInput {
+  name: string;
+  phone: string;
+  platform: 'facebook' | 'instagram' | 'tiktok' | 'whatsapp';
+  listing_id?: string | null;
+  note?: string;
+}
+
+export interface PromotionRequest {
+  id: string;
+  name: string;
+  phone: string;
+  platform: 'facebook' | 'instagram' | 'tiktok' | 'whatsapp';
+  listing_id: string | null;
+  note: string;
+  status: 'new' | 'contacted' | 'completed' | 'cancelled';
+  created_at: string;
+}

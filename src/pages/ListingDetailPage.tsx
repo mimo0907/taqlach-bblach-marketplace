@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  MapPin, Clock, MessageCircle, ShoppingCart, User, ChevronRight, Send, CheckCircle2, AlertTriangle,
+  MapPin, Clock, MessageCircle, ShoppingCart, User, ChevronRight, Send, CheckCircle2, AlertTriangle, Copy, Facebook, Share2,
 } from 'lucide-react';
 import { fetchListing, fetchListingComments, fetchSimilarListings, createOrder, createComment } from '@/lib/api';
 import type { Comment, Listing, Order } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode, whatsappLink } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
+import { copyText, facebookShareUrl, getAbsoluteUrl, whatsappShareUrl } from '@/lib/share';
 
 interface Props {
   listingId: string;
@@ -27,6 +28,7 @@ export function ListingDetailPage({ listingId }: Props) {
   const [commentForm, setCommentForm] = useState({ author_name: '', body: '' });
   const [commentSent, setCommentSent] = useState(false);
   const [commentError, setCommentError] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -246,6 +248,32 @@ export function ListingDetailPage({ listingId }: Props) {
               واتساب البائع
             </a>
           </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+            <button
+              type="button"
+              onClick={async () => setCopied(await copyText(getAbsoluteUrl(`#${window.location.hash.replace(/^#/, '')}`)))}
+              className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-bold text-xs"
+            >
+              <Copy className="w-4 h-4" /> نسخ الرابط
+            </button>
+            <a
+              href={facebookShareUrl(getAbsoluteUrl(`#${window.location.hash.replace(/^#/, '')}`))}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-blue-200 bg-blue-50 text-blue-700 font-bold text-xs"
+            >
+              <Facebook className="w-4 h-4" /> مشاركة
+            </a>
+            <a
+              href={whatsappShareUrl(listing.title, getAbsoluteUrl(`#${window.location.hash.replace(/^#/, '')}`))}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-xs"
+            >
+              <Share2 className="w-4 h-4" /> واتساب
+            </a>
+          </div>
+          {copied && <p className="text-xs text-emerald-700">تم نسخ رابط الإعلان.</p>}
         </div>
       </div>
 

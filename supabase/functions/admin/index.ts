@@ -34,11 +34,9 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const forwardedIp = req.headers.get("cf-connecting-ip")?.trim() ?? "";
-    const clientIp = forwardedIp.length <= 45 ? forwardedIp : "";
     const { data: ok, error: verifyErr } = await admin.rpc("check_admin_code", {
       provided_code: code,
-      client_ip: clientIp,
+      client_ip: "unknown",
     });
     if (verifyErr) return json({ error: "verify_failed" }, 502);
     if (ok !== true) return json({ error: "invalid_code" }, 401);
@@ -50,7 +48,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "data") {
-      const [listingsRes, ordersRes, commentsRes] = await Promise.all([
+      const [listingsRes, ordersRes, commentsRes, promotionsRes] = await Promise.all([
         admin.from("listings").select(LISTING_SELECT).order("created_at", { ascending: false }).limit(500),
         admin
           .from("orders")
@@ -58,15 +56,17 @@ Deno.serve(async (req: Request) => {
           .order("created_at", { ascending: false })
           .limit(500),
         admin.from("comments").select("*").order("created_at", { ascending: false }).limit(500),
+        admin.from("promotion_requests").select("*").order("created_at", { ascending: false }).limit(500),
       ]);
 
-      if (listingsRes.error || ordersRes.error || commentsRes.error) {
+      if (listingsRes.error || ordersRes.error || commentsRes.error || promotionsRes.error) {
         return json({ error: "data_failed" }, 500);
       }
 
       const listings = listingsRes.data ?? [];
       const orders = ordersRes.data ?? [];
       const comments = commentsRes.data ?? [];
+      const promotions = promotionsRes.data ?? [];
 
       return json({
         listings,
@@ -79,7 +79,9 @@ Deno.serve(async (req: Request) => {
           orders: orders.length,
           newOrders: orders.filter((o: { status: string }) => o.status === "new").length,
           comments: comments.length,
+          promotions: promotions.filter((p: { status: string }) => p.status === "new").length,
         },
+        promotions,
       });
     }
 
@@ -164,6 +166,24 @@ Deno.serve(async (req: Request) => {
       const commentId = body.comment_id;
       if (typeof commentId !== "string") return json({ error: "bad_payload" }, 400);
       const { error } = await admin.from("comments").delete().eq("id", commentId);
+      if (error) return json({ error: "delete_failed" }, 500);
+      return json({ ok: true });
+    }
+
+    if (action === "set_promotion_status") {
+      const { promotion_id, status } = body;
+      if (typeof promotion_id !== "string" || !["new", "contacted", "completed", "cancelled"].includes(status)) {
+        return json({ error: "bad_payload" }, 400);
+      }
+      const { error } = await admin.from("promotion_requests").update({ status }).eq("id", promotion_id);
+      if (error) return json({ error: "update_failed" }, 500);
+      return json({ ok: true });
+    }
+
+    if (action === "delete_promotion") {
+      const promotionId = body.promotion_id;
+      if (typeof promotionId !== "string") return json({ error: "bad_payload" }, 400);
+      const { error } = await admin.from("promotion_requests").delete().eq("id", promotionId);
       if (error) return json({ error: "delete_failed" }, 500);
       return json({ ok: true });
     }

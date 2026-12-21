@@ -5,6 +5,8 @@ import { ListingsPage } from '@/pages/ListingsPage';
 import { ListingDetailPage } from '@/pages/ListingDetailPage';
 import { PostAdPage } from '@/pages/PostAdPage';
 import { AdminPage } from '@/pages/AdminPage';
+import { PromotePage } from '@/pages/PromotePage';
+import { PrivacyPage } from '@/pages/PrivacyPage';
 
 function App() {
   const { path } = useRoute();
@@ -16,6 +18,8 @@ function App() {
     const id = path.split('/')[2];
     page = id ? <ListingDetailPage listingId={id} /> : <ListingsPage />;
   } else if (path === '/post') page = <PostAdPage />;
+  else if (path === '/promote') page = <PromotePage />;
+  else if (path === '/privacy') page = <PrivacyPage />;
   else if (path === '/admin') page = <AdminPage />;
   else page = <HomePage />;
 

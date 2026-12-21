@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Lock, LayoutDashboard, Check, X, Trash2, MessageSquare, ClipboardList, PackageCheck,
-  Clock, LogOut, RefreshCw, Tags, ShieldAlert, Eye, EyeOff, Loader2, AlertTriangle, KeyRound, Phone, User,
+  Clock, LogOut, RefreshCw, Tags, ShieldAlert, Eye, EyeOff, Loader2, AlertTriangle, KeyRound, Phone, User, Megaphone,
 } from 'lucide-react';
 import {
   adminVerifyCode, adminFetchAll, adminAction,
 } from '@/lib/api';
 import type { AdminCounts } from '@/lib/api';
-import type { Category, Comment, Listing, Order } from '@/lib/types';
+import type { Category, Comment, Listing, Order, PromotionRequest } from '@/lib/types';
 import { formatPrice, formatDate, whatsappLink } from '@/lib/constants';
 import { CategoryIcon } from '@/components/ListingCard';
 import { EmptyState } from '@/components/ListingCard';
 
-type Tab = 'listings' | 'orders' | 'comments' | 'categories';
+type Tab = 'listings' | 'orders' | 'comments' | 'promotions' | 'categories';
 
 const STORAGE_KEY = 'ta9la9_admin_code';
 
@@ -26,6 +26,7 @@ export function AdminPage() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
+  const [promotions, setPromotions] = useState<PromotionRequest[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [counts, setCounts] = useState<AdminCounts | null>(null);
   const [loading, setLoading] = useState(false);
@@ -51,6 +52,7 @@ export function AdminPage() {
       setListings(data.listings);
       setOrders(data.orders);
       setComments(data.comments);
+      setPromotions(data.promotions ?? []);
       setCounts(data.counts);
     } catch {
       setDataError('تعذر تحميل البيانات. قد تكون الجلسة منتهية — أعد تسجيل الدخول.');
@@ -196,6 +198,7 @@ export function AdminPage() {
     { key: 'listings', label: 'الإعلانات', icon: PackageCheck, badge: pendingListings.length },
     { key: 'orders', label: 'الطلبات', icon: ClipboardList, badge: counts?.newOrders },
     { key: 'comments', label: 'التعليقات', icon: MessageSquare, badge: counts?.comments },
+    { key: 'promotions', label: 'الترويج', icon: Megaphone, badge: counts?.promotions },
     { key: 'categories', label: 'التصنيفات', icon: Tags },
   ];
 
@@ -285,6 +288,9 @@ export function AdminPage() {
           )}
           {tab === 'comments' && (
             <CommentsAdmin comments={comments} busyId={busyId} onAction={runAction} />
+          )}
+          {tab === 'promotions' && (
+            <PromotionsAdmin promotions={promotions} busyId={busyId} onAction={runAction} />
           )}
           {tab === 'categories' && (
             <CategoriesAdmin
@@ -585,6 +591,55 @@ function CommentsAdmin({
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PromotionsAdmin({
+  promotions,
+  busyId,
+  onAction,
+}: {
+  promotions: PromotionRequest[];
+  busyId: string;
+  onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
+}) {
+  if (promotions.length === 0) {
+    return <EmptyState title="لا توجد طلبات ترويج بعد" />;
+  }
+  return (
+    <div className="space-y-3">
+      {promotions.map((request) => (
+        <div key={request.id} className="bg-white rounded-2xl border border-stone-200 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-bold text-sm text-stone-900">{request.name}</span>
+            <StatusPill status={request.status} />
+            <span className="text-[11px] text-stone-400">{formatDate(request.created_at)}</span>
+          </div>
+          <p className="text-xs text-stone-600 mt-2">
+            المنصة: <b>{request.platform}</b>
+            {request.listing_id && <> — الإعلان/الموقع: {request.listing_id}</>}
+          </p>
+          {request.note && <p className="text-sm text-stone-600 mt-2 bg-stone-50 rounded-lg p-3">{request.note}</p>}
+          <a
+            href={whatsappLink(request.phone, { title: 'طلب ترويج', price: null })}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 mt-3 px-3 py-2 rounded-lg bg-[#25D366]/10 text-[#128C7E] text-xs font-bold border border-[#25D366]/30"
+          >
+            <Phone className="w-3.5 h-3.5" /> التواصل
+          </a>
+          <div className="inline-flex gap-2 mt-3 mr-2">
+            {request.status !== 'contacted' && (
+              <button onClick={() => onAction({ action: 'set_promotion_status', promotion_id: request.id, status: 'contacted' }, `p-${request.id}`)} disabled={busyId === `p-${request.id}`} className="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200">تم التواصل</button>
+            )}
+            {request.status !== 'completed' && (
+              <button onClick={() => onAction({ action: 'set_promotion_status', promotion_id: request.id, status: 'completed' }, `pc-${request.id}`)} disabled={busyId === `pc-${request.id}`} className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">مكتمل</button>
+            )}
+            <button onClick={() => onAction({ action: 'delete_promotion', promotion_id: request.id }, `pd-${request.id}`)} disabled={busyId === `pd-${request.id}`} className="px-3 py-2 rounded-lg bg-stone-100 text-red-600 text-xs font-bold"><Trash2 className="w-3.5 h-3.5 inline" /></button>
           </div>
         </div>
       ))}
