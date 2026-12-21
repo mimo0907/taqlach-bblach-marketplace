@@ -34,9 +34,11 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // Verify passcode via RPC (includes rate limiting).
+    const forwardedIp = req.headers.get("cf-connecting-ip")?.trim() ?? "";
+    const clientIp = forwardedIp.length <= 45 ? forwardedIp : "";
     const { data: ok, error: verifyErr } = await admin.rpc("check_admin_code", {
       provided_code: code,
+      client_ip: clientIp,
     });
     if (verifyErr) return json({ error: "verify_failed" }, 502);
     if (ok !== true) return json({ error: "invalid_code" }, 401);
@@ -83,7 +85,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "set_admin_code") {
       const newCode = body.new_code;
-      if (typeof newCode !== "string" || newCode.length < 6) {
+      if (typeof newCode !== "string" || newCode.length < 16 || newCode.length > 128) {
         return json({ error: "weak_code" }, 400);
       }
       const { error } = await admin.rpc("set_admin_code", { new_code: newCode });

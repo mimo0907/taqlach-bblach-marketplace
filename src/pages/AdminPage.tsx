@@ -131,8 +131,8 @@ export function AdminPage() {
   const changeCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setCodeMsg('');
-    if (newCode.length < 6) {
-      setCodeMsg('الرمز الجديد يجب أن يكون 6 أحرف على الأقل.');
+    if (newCode.length < 16) {
+      setCodeMsg('الرمز الجديد يجب أن يكون 16 حرفاً على الأقل.');
       return;
     }
     try {
@@ -306,9 +306,10 @@ export function AdminPage() {
         <input
           type="password"
           dir="ltr"
+          maxLength={128}
           value={newCode}
           onChange={(e) => setNewCode(e.target.value)}
-          placeholder="رمز جديد (6 أحرف على الأقل)"
+          placeholder="رمز جديد (16 حرفاً على الأقل)"
           className="w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         {codeMsg && <p className="text-xs text-stone-600">{codeMsg}</p>}

@@ -14,7 +14,7 @@
 
 2. Seed data
 - 12 default categories seeded idempotently by slug.
-- Default admin passcode row seeded idempotently (value "admin1234", changeable from the admin panel).
+- Admin passcode starts unset and must be configured by the project owner.
 
 3. Indexes
 - listings(status, created_at desc), listings(category_id), orders(listing_id), comments(listing_id).
@@ -28,7 +28,7 @@
 - app_settings: no public grants at all; only service_role (admin edge function) can read it.
 - Column-level INSERT grants so clients cannot set status/admin-controlled columns.
 - service_role granted full CRUD for the admin edge function.
-- Storage: public bucket `listing-images` with public read + public insert policies.
+- Storage: public bucket `listing-images` with public read and image-only uploads up to 5 MiB.
 */
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS app_settings (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-INSERT INTO app_settings (id, admin_code) VALUES (true, 'admin1234') ON CONFLICT (id) DO NOTHING;
+INSERT INTO app_settings (id, admin_code) VALUES (true, '') ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO categories (name, slug, icon, sort_order) VALUES
   ('إلكترونيات', 'electronics', 'tv', 1),
@@ -154,7 +154,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_r
 
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('listing-images', 'listing-images', true)
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET
+  file_size_limit = 5242880,
+  allowed_mime_types = ARRAY['image/*'];
 
 DROP POLICY IF EXISTS "public_read_listing_images" ON storage.objects;
 CREATE POLICY "public_read_listing_images" ON storage.objects
@@ -162,4 +164,18 @@ FOR SELECT TO anon, authenticated USING (bucket_id = 'listing-images');
 
 DROP POLICY IF EXISTS "public_upload_listing_images" ON storage.objects;
 CREATE POLICY "public_upload_listing_images" ON storage.objects
-FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'listing-images');
+FOR INSERT TO anon, authenticated WITH CHECK (
+  bucket_id = 'listing-images'
+  AND lower(storage.extension(name)) IN (
+    'jpg', 'jpeg', 'jpe', 'jfif', 'png', 'apng', 'gif', 'webp', 'avif',
+    'heic', 'heif', 'bmp', 'dib', 'tif', 'tiff', 'svg', 'ico', 'cur',
+    'icns', 'jp2', 'jpx', 'j2k', 'jpf', 'jpm', 'j2c', 'jxl', 'tga',
+    'dds', 'exr', 'hdr', 'ppm', 'pgm', 'pbm', 'pnm', 'xbm', 'xpm'
+  )
+  AND lower(coalesce(metadata->>'mimetype', '')) LIKE 'image/%'
+  AND CASE
+    WHEN metadata->>'size' ~ '^[0-9]+$'
+      THEN (metadata->>'size')::bigint <= 5242880
+    ELSE false
+  END
+);

@@ -27,15 +27,23 @@ export async function fetchCategories(): Promise<Category[]> {
 export async function fetchListings(filters: ListingFilters = {}): Promise<{ items: Listing[]; count: number }> {
   let query = supabase
     .from('listings')
-    .select(listingSelection, { count: 'exact' })
+    .select(
+      filters.categorySlug
+        ? listingSelection.replace('category:categories(', 'category:categories!inner(')
+        : listingSelection,
+      { count: 'exact' },
+    )
     .eq('status', 'approved')
     .order('created_at', { ascending: false });
 
   if (filters.categorySlug) query = query.eq('category.slug', filters.categorySlug);
   if (filters.wilaya) query = query.eq('wilaya', filters.wilaya);
   if (filters.search) {
-    const term = `%${filters.search.replace(/[%,]/g, '')}%`;
-    query = query.or(`title.ilike.${term},description.ilike.${term}`);
+    const search = filters.search.replace(/[%_,()"\\]/g, '').trim();
+    if (search) {
+      const term = `%${search}%`;
+      query = query.or(`title.ilike.${term},description.ilike.${term}`);
+    }
   }
 
   const from = filters.offset ?? 0;
