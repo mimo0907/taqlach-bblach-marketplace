@@ -1,0 +1,75 @@
+/*
+# Admin passcode check + grants
+
+1. New Tables
+- `admin_code_attempts`: rate-limit log of failed admin passcode attempts (ip, attempt_at).
+
+2. New Functions
+- `check_admin_code(provided_code text)` returns boolean: compares the provided code
+  against app_settings, with a rate limit (max 10 failed checks per IP per hour).
+- `set_admin_code(new_code text)`: updates the stored passcode (admin edge function only).
+
+3. Security
+- `admin_code_attempts` has RLS enabled and no public grants; only service_role.
+- Both functions are SECURITY DEFINER but EXECUTE is revoked from PUBLIC/anon/authenticated
+  and granted only to service_role, so the public cannot call them directly.
+*/
+
+CREATE TABLE IF NOT EXISTS admin_code_attempts (
+  ip text NOT NULL,
+  attempt_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE admin_code_attempts ENABLE ROW LEVEL SECURITY;
+
+GRANT ALL ON admin_code_attempts TO service_role;
+
+CREATE OR REPLACE FUNCTION check_admin_code(provided_code text)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  stored text;
+  failed_last_hour int;
+BEGIN
+  SELECT count(*) INTO failed_last_hour
+  FROM admin_code_attempts
+  WHERE ip = coalesce(inet_client_addr()::text, 'unknown')
+    AND attempt_at > now() - interval '1 hour';
+
+  IF failed_last_hour >= 10 THEN
+    RETURN false;
+  END IF;
+
+  SELECT admin_code INTO stored FROM app_settings WHERE id = true;
+
+  IF stored IS NULL THEN
+    RETURN false;
+  END IF;
+
+  IF length(provided_code) = length(stored) AND provided_code = stored THEN
+    DELETE FROM admin_code_attempts WHERE ip = coalesce(inet_client_addr()::text, 'unknown');
+    RETURN true;
+  ELSE
+    INSERT INTO admin_code_attempts (ip) VALUES (coalesce(inet_client_addr()::text, 'unknown'));
+    RETURN false;
+  END IF;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION check_admin_code(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION check_admin_code(text) TO service_role;
+
+CREATE OR REPLACE FUNCTION set_admin_code(new_code text)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  UPDATE app_settings SET admin_code = new_code, updated_at = now() WHERE id = true;
+$$;
+
+REVOKE EXECUTE ON FUNCTION set_admin_code(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION set_admin_code(text) TO service_role;
