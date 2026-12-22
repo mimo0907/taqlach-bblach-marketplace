@@ -126,6 +126,12 @@ export function Footer() {
             <span className="font-bold text-white text-lg">{SITE_NAME}</span>
           </div>
           <p className="text-sm leading-relaxed text-stone-400">{SITE_TAGLINE}</p>
+          <div className="flex gap-4 mt-4 text-white text-sm underline">
+  <a href="https://www.facebook.com/share/1EmSDA5iTG/">فيسبوك</a>
+  <a href="https://www.instagram.com/ran698ia">إنستغرام</a>
+  <a href="https://vt.tiktok.com/ZSGWMA9QP/">تيك توك</a>
+  <a href="https://wa.me/213793599508">واتساب</a>
+</div>
         </div>
         <div>
           <h3 className="font-semibold text-white mb-3">روابط سريعة</h3>
