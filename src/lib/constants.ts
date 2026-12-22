@@ -1,6 +1,6 @@
 import type { Listing, Order } from './types';
 
-export const SITE_NAME = 'التقلاق ببلاش';
+export const SITE_NAME = 'التقلاش ببلاش';
 export const SITE_TAGLINE = 'سوق إلكتروني جزائري مجاني — بيع واشري بلا تسجيل ولا حساب';
 
 export const WILAYAS = [
