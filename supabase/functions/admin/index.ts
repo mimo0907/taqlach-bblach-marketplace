@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
         admin.from("listings").select(LISTING_SELECT).order("created_at", { ascending: false }).limit(500),
         admin
           .from("orders")
-          .select("id, listing_id, buyer_name, buyer_phone, quantity, note, status, created_at, listing:listings(id, title, price, seller_name, seller_phone, images)")
+          .select("id, listing_id, buyer_name, buyer_phone, buyer_wilaya, buyer_municipality, buyer_address, delivery_method, quantity, note, status, created_at, listing:listings(id, title, price, seller_name, seller_phone, images)")
           .order("created_at", { ascending: false })
           .limit(500),
         admin.from("comments").select("*").order("created_at", { ascending: false }).limit(500),
@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
     // Orders
     if (action === "set_order_status") {
       const { order_id, status } = body;
-      if (typeof order_id !== "string" || !["new", "contacted", "completed", "cancelled"].includes(status)) {
+      if (typeof order_id !== "string" || !["new", "contacted", "confirmed", "delivering", "delivered", "completed", "cancelled"].includes(status)) {
         return json({ error: "bad_payload" }, 400);
       }
       const { error } = await admin.from("orders").update({ status }).eq("id", order_id);

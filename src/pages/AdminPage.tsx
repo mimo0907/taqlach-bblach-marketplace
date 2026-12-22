@@ -327,7 +327,10 @@ function StatusPill({ status }: { status: string }) {
     rejected: { label: 'مرفوض', cls: 'bg-red-100 text-red-700' },
     new: { label: 'جديد', cls: 'bg-blue-100 text-blue-700' },
     contacted: { label: 'تم التواصل', cls: 'bg-stone-100 text-stone-600' },
-    completed: { label: 'مكتمل', cls: 'bg-emerald-100 text-emerald-700' },
+    confirmed: { label: 'مؤكد', cls: 'bg-blue-100 text-blue-700' },
+    delivering: { label: 'قيد التوصيل', cls: 'bg-amber-100 text-amber-700' },
+    delivered: { label: 'تم التسليم', cls: 'bg-emerald-100 text-emerald-700' },
+    completed: { label: 'مكتمل (قديم)', cls: 'bg-emerald-100 text-emerald-700' },
     cancelled: { label: 'ملغى', cls: 'bg-red-100 text-red-700' },
     hidden: { label: 'مخفي', cls: 'bg-red-100 text-red-700' },
   };
@@ -458,76 +461,40 @@ function OrdersAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
-  if (orders.length === 0) {
-    return <EmptyState title="لا توجد طلبات بعد" subtitle="ستظهر هنا طلبات المشترين على المنتجات." />;
-  }
+  if (orders.length === 0) return <EmptyState title="لا توجد طلبات بعد" subtitle="ستظهر هنا طلبات المشترين على المنتجات." />;
+  const statuses = [
+    { value: 'new', label: 'جديد' }, { value: 'contacted', label: 'تم التواصل' },
+    { value: 'confirmed', label: 'مؤكد' }, { value: 'delivering', label: 'قيد التوصيل' },
+    { value: 'delivered', label: 'تم التسليم' }, { value: 'cancelled', label: 'ملغى' },
+  ];
   return (
     <div className="space-y-3">
       {orders.map((o) => (
         <div key={o.id} className="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap items-start gap-4">
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-stone-900">{o.buyer_name}</span>
               <StatusPill status={o.status} />
               <span className="text-[11px] text-stone-400">{formatDate(o.created_at)}</span>
             </div>
-            <p className="text-xs text-stone-600 mt-1">
-              طلب <b>{o.quantity}</b> × «{o.listing?.title ?? 'منتج محذوف'}»
-              {o.listing?.price !== null && o.listing?.price !== undefined && (
-                <> — {formatPrice(o.listing.price * o.quantity)}</>
-              )}
-            </p>
-            {o.note && <p className="text-xs text-stone-500 mt-1 bg-stone-50 rounded-lg px-2.5 py-1.5">«{o.note}»</p>}
-            <div className="flex gap-3 mt-1.5 text-[11px] text-stone-500">
+            <p className="text-xs text-stone-600">طلب <b>{o.quantity}</b> × «{o.listing?.title ?? 'إعلان محذوف — الطلب محفوظ'}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity)}</>}</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-500">
               <span dir="ltr" className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{o.buyer_phone}</span>
+              {o.buyer_wilaya && <span>الولاية: {o.buyer_wilaya}</span>}
+              {o.buyer_municipality && <span>البلدية: {o.buyer_municipality}</span>}
+              {o.buyer_address && <span>العنوان: {o.buyer_address}</span>}
+              {o.delivery_method && <span>التوصيل: {o.delivery_method === 'seller' ? 'البائع' : 'شركة توصيل يختارها البائع'}</span>}
               {o.listing?.seller_name && <span>البائع: {o.listing.seller_name}</span>}
             </div>
+            {o.note && <p className="text-xs text-stone-500 bg-stone-50 rounded-lg px-2.5 py-1.5">ملاحظة: {o.note}</p>}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {o.listing && (
-              <a
-                href={whatsappLink(o.listing.seller_phone, { title: o.listing.title, price: o.listing.price }, o)}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3 py-2 rounded-lg bg-[#25D366]/10 text-[#128C7E] text-xs font-bold border border-[#25D366]/30 hover:bg-[#25D366]/20"
-              >
-                واتساب
-              </a>
-            )}
-            {o.status !== 'contacted' && (
-              <button
-                onClick={() => onAction({ action: 'set_order_status', order_id: o.id, status: 'contacted' }, `o-${o.id}`)}
-                disabled={busyId === `o-${o.id}`}
-                className="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold border border-blue-200 hover:bg-blue-100 disabled:opacity-60"
-              >
-                تم التواصل
-              </button>
-            )}
-            {o.status !== 'completed' && (
-              <button
-                onClick={() => onAction({ action: 'set_order_status', order_id: o.id, status: 'completed' }, `o-${o.id}`)}
-                disabled={busyId === `o-${o.id}`}
-                className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-60"
-              >
-                <Check className="w-3.5 h-3.5 inline" /> مكتمل
-              </button>
-            )}
-            {o.status !== 'cancelled' && (
-              <button
-                onClick={() => onAction({ action: 'set_order_status', order_id: o.id, status: 'cancelled' }, `o-${o.id}`)}
-                disabled={busyId === `o-${o.id}`}
-                className="px-3 py-2 rounded-lg bg-stone-100 text-stone-600 text-xs font-bold hover:bg-stone-200 disabled:opacity-60"
-              >
-                إلغاء
-              </button>
-            )}
-            <button
-              onClick={() => onAction({ action: 'delete_order', order_id: o.id }, `od-${o.id}`)}
-              disabled={busyId === `od-${o.id}`}
-              className="px-3 py-2 rounded-lg bg-stone-100 text-red-600 text-xs font-bold hover:bg-stone-200 disabled:opacity-60"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+          <div className="flex flex-wrap gap-2 items-center">
+            {o.listing?.seller_phone && <a href={whatsappLink(o.listing.seller_phone, { title: o.listing.title, price: o.listing.price }, o)} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-[#25D366]/10 text-[#128C7E] text-xs font-bold border border-[#25D366]/30 hover:bg-[#25D366]/20">واتساب البائع</a>}
+            <select aria-label="حالة الطلب" value={o.status} onChange={(ev) => onAction({ action: 'set_order_status', order_id: o.id, status: ev.target.value }, `o-${o.id}`)} disabled={busyId === `o-${o.id}`} className="h-9 px-2 rounded-lg border border-stone-300 bg-white text-xs">
+              {statuses.map((st) => <option key={st.value} value={st.value}>{st.label}</option>)}
+              {o.status === 'completed' && <option value="completed">مكتمل (حالة قديمة)</option>}
+            </select>
+            <button onClick={() => onAction({ action: 'delete_order', order_id: o.id }, `od-${o.id}`)} disabled={busyId === `od-${o.id}`} className="px-3 py-2 rounded-lg bg-stone-100 text-red-600 text-xs font-bold hover:bg-stone-200 disabled:opacity-60" aria-label="حذف الطلب"><Trash2 className="w-3.5 h-3.5" /></button>
           </div>
         </div>
       ))}

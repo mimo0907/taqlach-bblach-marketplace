@@ -41,6 +41,10 @@ export const whatsappLink = (phone: string, listing: Pick<Listing, 'title' | 'pr
         `السلام عليكم، أنا ${order.buyer_name}`,
         `بغيت نطلب هذا المنتج: ${listing.title}`,
         `الكمية: ${order.quantity}`,
+        order.buyer_wilaya ? `الولاية: ${order.buyer_wilaya}` : '',
+        order.buyer_municipality ? `البلدية: ${order.buyer_municipality}` : '',
+        order.buyer_address ? `العنوان: ${order.buyer_address}` : '',
+        order.delivery_method ? `طريقة التوصيل: ${order.delivery_method === 'seller' ? 'البائع' : 'شركة توصيل يختارها البائع'}` : '',
         order.note ? `ملاحظة: ${order.note}` : '',
       ]
     : [`السلام عليكم، بغيت نستفسر على: ${listing.title}`];

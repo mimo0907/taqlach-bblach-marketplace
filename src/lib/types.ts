@@ -1,5 +1,5 @@
 export type ListingStatus = 'pending' | 'approved' | 'rejected';
-export type OrderStatus = 'new' | 'contacted' | 'completed' | 'cancelled';
+export type OrderStatus = 'new' | 'contacted' | 'confirmed' | 'delivering' | 'delivered' | 'completed' | 'cancelled';
 export type CommentStatus = 'approved' | 'hidden';
 
 export interface Category {
@@ -30,9 +30,13 @@ export interface Listing {
 
 export interface Order {
   id: string;
-  listing_id: string;
+  listing_id: string | null;
   buyer_name: string;
   buyer_phone: string;
+  buyer_wilaya: string | null;
+  buyer_municipality: string | null;
+  buyer_address: string | null;
+  delivery_method: 'seller' | 'courier' | null;
   quantity: number;
   note: string;
   status: OrderStatus;
@@ -53,6 +57,10 @@ export interface OrderInput {
   listing_id: string;
   buyer_name: string;
   buyer_phone: string;
+  buyer_wilaya: string;
+  buyer_municipality: string;
+  buyer_address: string;
+  delivery_method: 'seller' | 'courier';
   quantity: number;
   note?: string;
 }
