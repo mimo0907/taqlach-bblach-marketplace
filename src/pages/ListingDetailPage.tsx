@@ -23,7 +23,7 @@ export function ListingDetailPage({ listingId }: Props) {
   const [orderSent, setOrderSent] = useState(false);
   const [orderError, setOrderError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [order, setOrder] = useState<Order>({ id: '', listing_id: listingId, buyer_name: '', buyer_phone: '', quantity: 1, note: '', status: 'new', created_at: '' });
+  const [order, setOrder] = useState<Order>({ id: '', listing_id: listingId, buyer_name: '', buyer_phone: '', buyer_wilaya: '', buyer_municipality: '', buyer_address: '', delivery_method: 'seller', quantity: 1, note: '', status: 'new', created_at: '' });
   const [commentForm, setCommentForm] = useState({ author_name: '', body: '' });
   const [commentSent, setCommentSent] = useState(false);
   const [commentError, setCommentError] = useState('');
@@ -103,6 +103,10 @@ export function ListingDetailPage({ listingId }: Props) {
         listing_id: listing.id,
         buyer_name: order.buyer_name.trim(),
         buyer_phone: order.buyer_phone.trim(),
+        buyer_wilaya: order.buyer_wilaya?.trim() ?? '',
+        buyer_municipality: order.buyer_municipality?.trim() ?? '',
+        buyer_address: order.buyer_address?.trim() ?? '',
+        delivery_method: order.delivery_method ?? 'seller',
         quantity: order.quantity,
         note: order.note.trim(),
       });
@@ -123,17 +127,6 @@ export function ListingDetailPage({ listingId }: Props) {
         author_name: commentForm.author_name.trim(),
         body: commentForm.body.trim(),
       });
-      setComments((prev) => [
-        {
-          id: `temp-${Date.now()}`,
-          listing_id: listing.id,
-          author_name: commentForm.author_name.trim(),
-          body: commentForm.body.trim(),
-          status: 'approved',
-          created_at: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
       setCommentForm({ author_name: '', body: '' });
       setCommentSent(true);
     } catch {
@@ -308,6 +301,28 @@ export function ListingDetailPage({ listingId }: Props) {
                   />
                 </label>
               </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-xs font-semibold text-stone-600">الولاية *</span>
+                  <input required value={order.buyer_wilaya ?? ''} onChange={(e) => setOrder({ ...order, buyer_wilaya: e.target.value })} placeholder="مثال: البليدة" className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </label>
+                <label className="block">
+                  <span className="text-xs font-semibold text-stone-600">البلدية *</span>
+                  <input required value={order.buyer_municipality ?? ''} onChange={(e) => setOrder({ ...order, buyer_municipality: e.target.value })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </label>
+              </div>
+              <label className="block">
+                <span className="text-xs font-semibold text-stone-600">العنوان بالتفصيل *</span>
+                <textarea required rows={2} value={order.buyer_address ?? ''} onChange={(e) => setOrder({ ...order, buyer_address: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </label>
+              <label className="block">
+                <span className="text-xs font-semibold text-stone-600">طريقة التوصيل *</span>
+                <select required value={order.delivery_method ?? 'seller'} onChange={(e) => setOrder({ ...order, delivery_method: e.target.value as 'seller' | 'courier' })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm bg-white">
+                  <option value="seller">التوصيل من طرف البائع</option>
+                  <option value="courier">شركة توصيل يختارها البائع</option>
+                </select>
+                <span className="block text-[11px] text-stone-500 mt-1">يتم الاتفاق على تكاليف وموعد التوصيل مباشرة بين البائع والمشتري.</span>
+              </label>
               <label className="block">
                 <span className="text-xs font-semibold text-stone-600">ملاحظة (اختياري)</span>
                 <textarea
@@ -373,7 +388,7 @@ export function ListingDetailPage({ listingId }: Props) {
               onChange={(e) => setCommentForm({ ...commentForm, body: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
-            {commentSent && <p className="text-xs text-emerald-700">تم نشر تعليقك، شكراً لك!</p>}
+            {commentSent && <p className="text-xs text-emerald-700">تم استلام تعليقك وسيظهر بعد مراجعة الإدارة، شكراً لك!</p>}
             {commentError && <p className="text-xs text-red-600">{commentError}</p>}
             <button
               type="submit"
