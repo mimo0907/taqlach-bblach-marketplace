@@ -59,7 +59,7 @@ export function ListingsPage() {
     return () => {
       cancelled = true;
     };
-  }, [search, categorySlug, wilaya, page]);
+  }, [search, categorySlug, wilaya, page, t]);
 
   const activeCategory = useMemo(
     () => categories.find((c) => c.slug === categorySlug),
