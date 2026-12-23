@@ -6,6 +6,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { Listing } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode } from '@/lib/constants';
 import { href } from '@/lib/router';
+import { useLanguage, translateWilaya } from '@/lib/i18n';
 
 const iconMap: Record<string, LucideIcon> = {
   tv: Tv, phone: Smartphone, car: Car, building: Building2, armchair: Armchair,
@@ -18,13 +19,15 @@ export const CategoryIcon = ({ icon, className }: { icon: string; className?: st
   return <Icon className={className} />;
 };
 
-const placeholderImage =
+const createPlaceholderImage = (label: string) =>
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e7e5e4"/><text x="50%" y="50%" font-family="sans-serif" font-size="20" fill="#a8a29e" text-anchor="middle" dominant-baseline="middle">بلا صورة</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e7e5e4"/><text x="50%" y="50%" font-family="sans-serif" font-size="20" fill="#a8a29e" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`,
   );
 
 export function ListingCard({ listing }: { listing: Listing }) {
+  const { t, language } = useLanguage();
+  const placeholderImage = createPlaceholderImage(t('noImage'));
   const image = listing.images?.[0] ?? placeholderImage;
 
   return (
@@ -44,7 +47,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         />
         {listing.price !== null && (
           <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-600/95 text-white text-xs font-bold shadow">
-            {formatPrice(listing.price)}
+            {formatPrice(listing.price, language)}
           </span>
         )}
       </div>
@@ -57,16 +60,16 @@ export function ListingCard({ listing }: { listing: Listing }) {
           {listing.wilaya && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="w-3 h-3" />
-              {wilayaCode(listing.wilaya)} {listing.wilaya}
+              {wilayaCode(listing.wilaya)} {translateWilaya(listing.wilaya, language)}
             </span>
           )}
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            {formatDate(listing.created_at)}
+            {formatDate(listing.created_at, language)}
           </span>
           <span className="inline-flex items-center gap-1 text-emerald-700 font-medium mr-auto">
             <Eye className="w-3 h-3" />
-            التفاصيل
+            {t('details')}
           </span>
         </div>
       </div>

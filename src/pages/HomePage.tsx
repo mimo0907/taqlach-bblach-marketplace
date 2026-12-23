@@ -6,8 +6,10 @@ import { SITE_NAME } from '@/lib/constants';
 import { href, navigate } from '@/lib/router';
 import { SearchBar } from '@/components/Layout';
 import { ListingCard, CategoryIcon, EmptyState } from '@/components/ListingCard';
+import { useLanguage, translateCategory } from '@/lib/i18n';
 
 export function HomePage() {
+  const { t, language } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [latest, setLatest] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,17 +25,17 @@ export function HomePage() {
         setCategories(cats);
         setLatest(res.items);
       } catch {
-        setError('تعذر تحميل البيانات. حاول تحديث الصفحة.');
+        setError(t('homeError'));
       } finally {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [t]);
 
   const features = [
-    { icon: Sparkles, title: 'بلا حساب', text: 'انشر إعلانك في دقيقة، بلا تسجيل ولا تعقيد.' },
-    { icon: ShieldCheck, title: 'إعلانات مراجَعة', text: 'كل إعلان يمرّ على الإدارة قبل النشر لضمان الجودة.' },
-    { icon: MessageCircle, title: 'تواصل مباشر', text: 'اطلب المنتج أو تواصل مع البائع عبر واتساب فوراً.' },
+    { icon: Sparkles, title: t('noAccount'), text: t('noAccountText') },
+    { icon: ShieldCheck, title: t('reviewed'), text: t('reviewedText') },
+    { icon: MessageCircle, title: t('directContact'), text: t('directContactText') },
   ];
 
   return (
@@ -45,12 +47,12 @@ export function HomePage() {
         </div>
         <div className="relative px-6 py-12 md:px-12 md:py-16 text-center space-y-6">
           <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 text-sm font-medium backdrop-blur">
-            السوق الجزائري الأول للبيع والشراء بلا تسجيل
+            {t('hero')}
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold leading-tight">
             {SITE_NAME}
             <span className="block text-xl md:text-2xl font-medium text-emerald-100 mt-2">
-              بيع واشري — بلا حساب، بلا تعقيد
+              {t('tagline')}
             </span>
           </h1>
           <div className="max-w-xl mx-auto">
@@ -61,13 +63,13 @@ export function HomePage() {
               onClick={() => navigate('/post')}
               className="px-6 py-3 rounded-xl bg-white text-emerald-800 font-bold text-sm hover:bg-emerald-50 transition-colors shadow"
             >
-              انشر إعلانك مجاناً
+              {t('freePost')}
             </button>
             <a
               href={href('/listings')}
               className="px-6 py-3 rounded-xl bg-white/10 border border-white/30 text-white font-bold text-sm hover:bg-white/20 transition-colors"
             >
-              تصفّح الإعلانات
+              {t('browse')}
             </a>
           </div>
         </div>
@@ -89,9 +91,9 @@ export function HomePage() {
 
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-extrabold text-stone-900">التصنيفات</h2>
+          <h2 className="text-xl font-extrabold text-stone-900">{t('categories')}</h2>
           <a href={href('/listings')} className="text-sm font-medium text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
-            عرض الكل
+            {t('viewAll')}
             <ChevronLeft className="w-4 h-4" />
           </a>
         </div>
@@ -112,7 +114,7 @@ export function HomePage() {
                 <span className="w-11 h-11 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
                   <CategoryIcon icon={c.icon} className="w-5 h-5" />
                 </span>
-                <span className="text-xs font-semibold text-stone-700 leading-snug">{c.name}</span>
+                <span className="text-xs font-semibold text-stone-700 leading-snug">{translateCategory(c.slug, c.name, language)}</span>
               </a>
             ))}
           </div>
@@ -123,10 +125,10 @@ export function HomePage() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-extrabold text-stone-900 flex items-center gap-2">
             <ListFilter className="w-5 h-5 text-emerald-700" />
-            أحدث الإعلانات
+            {t('latest')}
           </h2>
           <a href={href('/listings')} className="text-sm font-medium text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1">
-            المزيد
+            {t('more')}
             <ChevronLeft className="w-4 h-4" />
           </a>
         </div>
@@ -144,8 +146,8 @@ export function HomePage() {
           <p className="text-center text-sm text-red-600 py-8">{error}</p>
         ) : latest.length === 0 ? (
           <EmptyState
-            title="لا توجد إعلانات منشورة بعد"
-            subtitle="كن أول من ينشر — أضف إعلانك الآن وسيظهر هنا بعد المراجعة."
+            title={t('noPublished')}
+            subtitle={t('beFirst')}
           />
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

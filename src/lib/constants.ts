@@ -1,4 +1,5 @@
 import type { Listing, Order } from './types';
+import type { Language } from './i18n';
 
 export const SITE_NAME = 'التقلاش ببلاش';
 export const SITE_TAGLINE = 'سوق إلكتروني جزائري مجاني — بيع واشري بلا تسجيل ولا حساب';
@@ -12,14 +13,17 @@ export const WILAYAS = [
   'عين تموشنت', 'غرداية', 'غليزان',
 ];
 
-export const formatPrice = (price: number | null | undefined): string => {
-  if (price === null || price === undefined) return 'السعر غير محدد';
-  return `${new Intl.NumberFormat('ar-DZ').format(price)} دج`;
+export const formatPrice = (price: number | null | undefined, language: Language = 'ar'): string => {
+  if (price === null || price === undefined) return language === 'ar' ? 'السعر غير محدد' : language === 'fr' ? 'Prix non précisé' : 'Price not specified';
+  const locale = language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-DZ' : 'en-DZ';
+  const unit = language === 'ar' ? 'دج' : language === 'fr' ? 'DA' : 'DZD';
+  return `${new Intl.NumberFormat(locale).format(price)} ${unit}`;
 };
 
-export const formatDate = (iso: string): string => {
+export const formatDate = (iso: string, language: Language = 'ar'): string => {
   try {
-    return new Intl.DateTimeFormat('ar-DZ', { dateStyle: 'medium' }).format(new Date(iso));
+    const locale = language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-DZ' : 'en-DZ';
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso));
   } catch {
     return iso.slice(0, 10);
   }
