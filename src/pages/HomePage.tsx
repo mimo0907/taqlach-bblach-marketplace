@@ -30,7 +30,7 @@ export function HomePage() {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [t]);
 
   const features = [
     { icon: Sparkles, title: t('noAccount'), text: t('noAccountText') },
