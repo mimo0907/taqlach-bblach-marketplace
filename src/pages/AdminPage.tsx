@@ -195,7 +195,7 @@ export function AdminPage() {
 
   const pendingListings = listings.filter((l) => l.status === 'pending');
   const tabs: { key: Tab; label: string; icon: typeof LayoutDashboard; badge?: number }[] = [
-    { key: 'listings', label: 'الإعلانات', icon: PackageCheck, badge: pendingListings.length },
+    { key: 'listings', label: t('listingTab'), icon: PackageCheck, badge: pendingListings.length },
     { key: 'orders', label: t('orders'), icon: ClipboardList, badge: counts?.newOrders },
     { key: 'comments', label: t('comments'), icon: MessageSquare, badge: counts?.comments },
     { key: 'categories', label: t('categories'), icon: Tags },
@@ -206,7 +206,7 @@ export function AdminPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold text-stone-900 flex items-center gap-2">
           <LayoutDashboard className="w-6 h-6 text-emerald-700" />
-          لوحة الإدارة
+          {t('adminTitle')}
         </h1>
         <div className="flex items-center gap-2">
           <button
@@ -214,14 +214,14 @@ export function AdminPage() {
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-stone-300 text-sm font-medium text-stone-700 hover:bg-stone-50"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            تحديث
+            {t('refresh')}
           </button>
           <button
             onClick={logout}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-stone-300 text-sm font-medium text-red-600 hover:bg-red-50"
           >
             <LogOut className="w-4 h-4" />
-            خروج
+            {t('logout')}
           </button>
         </div>
       </div>
@@ -323,6 +323,7 @@ export function AdminPage() {
 }
 
 function StatusPill({ status }: { status: string }) {
+  const { t } = useLanguage();
   const map: Record<string, { label: string; cls: string }> = {
     pending: { label: t('pendingStatus'), cls: 'bg-amber-100 text-amber-700' },
     approved: { label: t('publishedBadge'), cls: 'bg-emerald-100 text-emerald-700' },
@@ -347,6 +348,7 @@ function ListingsAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending');
   const [rejectId, setRejectId] = useState('');
   const [reason, setReason] = useState('');
@@ -463,6 +465,7 @@ function OrdersAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
+  const { t } = useLanguage();
   if (orders.length === 0) return <EmptyState title={t('emptyOrders')} subtitle={t('emptyOrdersHint')} />;
   const statuses = [
     { value: 'new', label: t('newStatus') }, { value: 'contacted', label: t('contactedStatus') },
@@ -479,7 +482,7 @@ function OrdersAdmin({
               <StatusPill status={o.status} />
               <span className="text-[11px] text-stone-400">{formatDate(o.created_at)}</span>
             </div>
-            <p className="text-xs text-stone-600">طلب <b>{o.quantity}</b> × «{o.listing?.title ?? t('deletedListing')}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity)}</>}</p>
+            <p className="text-xs text-stone-600">{t('orderWord')} <b>{o.quantity}</b> × «{o.listing?.title ?? t('deletedListing')}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity)}</>}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-500">
               <span dir="ltr" className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{o.buyer_phone}</span>
               {o.buyer_wilaya && <span>{t('wilayaLabel')} {o.buyer_wilaya}</span>}
@@ -511,6 +514,7 @@ function CommentsAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
+  const { t } = useLanguage();
   if (comments.length === 0) {
     return <EmptyState title={t('emptyComments')} />;
   }
@@ -569,6 +573,7 @@ function CategoriesAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState('');
   const [editForm, setEditForm] = useState({ name: '', slug: '' });
 
@@ -616,7 +621,7 @@ function CategoriesAdmin({
           disabled={busyId === 'cat-new'}
           className="h-10 px-5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 disabled:opacity-60"
         >
-          إضافة
+          {t('add')}
         </button>
       </form>
 
