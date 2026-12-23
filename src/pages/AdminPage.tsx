@@ -18,7 +18,7 @@ type Tab = 'listings' | 'orders' | 'comments' | 'categories';
 const STORAGE_KEY = 'ta9la9_admin_code';
 
 export function AdminPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [code, setCode] = useState('');
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -109,6 +109,24 @@ export function AdminPage() {
     setDataError('');
     try {
       await adminAction(code, payload.action as string, payload);
+      if (payload.action === 'set_listing_status' && payload.status === 'approved') {
+        const listing = listings.find((item) => item.id === payload.listing_id);
+        if (listing && listing.status !== 'approved') {
+          void window.taqlachNotifyNewAd?.({
+            id: listing.id,
+            status: 'approved',
+            language,
+            title: listing.title,
+            description: listing.description,
+            price: listing.price,
+            wilaya: listing.wilaya,
+            category_name: listing.category?.name ?? '',
+            seller_name: listing.seller_name,
+            image_url: listing.images?.[0] ?? null,
+            listing_url: new URL(`listing/${encodeURIComponent(listing.id)}`, document.baseURI).toString(),
+          });
+        }
+      }
       await load(code);
       if (payload.action === 'create_category' || payload.action === 'delete_category' || payload.action === 'update_category') {
         const base = import.meta.env.VITE_SUPABASE_URL as string;
