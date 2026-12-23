@@ -306,7 +306,7 @@ export function ListingDetailPage({ listingId }: Props) {
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-xs font-semibold text-stone-600">{t('wilayaRequired')}</span>
-                  <input required value={order.buyer_wilaya ?? ''} onChange={(e) => setOrder({ ...order, buyer_wilaya: e.target.value })} placeholder="مثال: البليدة" className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <input required value={order.buyer_wilaya ?? ''} onChange={(e) => setOrder({ ...order, buyer_wilaya: e.target.value })} placeholder={t('wilayaExample')} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </label>
                 <label className="block">
                   <span className="text-xs font-semibold text-stone-600">{t('municipality')}</span>
@@ -331,7 +331,7 @@ export function ListingDetailPage({ listingId }: Props) {
                   rows={3}
                   value={order.note}
                   onChange={(e) => setOrder({ ...order, note: e.target.value })}
-                  placeholder="مثال: بغيت نلقاك في الجزائر الوسط…"
+                  placeholder={t('noteExample')}
                   className="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </label>
@@ -377,7 +377,7 @@ export function ListingDetailPage({ listingId }: Props) {
             <h3 className="font-bold text-sm text-stone-900">{t('addComment')}</h3>
             <input
               required
-              placeholder="اسمك"
+              placeholder={t('yourName')}
               value={commentForm.author_name}
               onChange={(e) => setCommentForm({ ...commentForm, author_name: e.target.value })}
               className="w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -385,7 +385,7 @@ export function ListingDetailPage({ listingId }: Props) {
             <textarea
               required
               rows={3}
-              placeholder="اكتب تعليقك…"
+              placeholder={t('commentPlaceholder')}
               value={commentForm.body}
               onChange={(e) => setCommentForm({ ...commentForm, body: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
