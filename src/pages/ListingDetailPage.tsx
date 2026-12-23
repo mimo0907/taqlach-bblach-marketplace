@@ -7,12 +7,14 @@ import type { Comment, Listing, Order } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode, whatsappLink } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
+import { useLanguage } from '@/lib/i18n';
 
 interface Props {
   listingId: string;
 }
 
 export function ListingDetailPage({ listingId }: Props) {
+  const { t } = useLanguage();
   const [listing, setListing] = useState<Listing | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [similar, setSimilar] = useState<Listing[]>([]);
@@ -41,7 +43,7 @@ export function ListingDetailPage({ listingId }: Props) {
         const item = await fetchListing(listingId);
         if (cancelled) return;
         if (!item) {
-          setError('هذا الإعلان غير موجود أو لم تتم الموافقة عليه بعد.');
+          setError(t('listingMissing'));
         } else {
           setListing(item);
           const [cmts, sim] = await Promise.all([
@@ -53,7 +55,7 @@ export function ListingDetailPage({ listingId }: Props) {
           setSimilar(sim);
         }
       } catch {
-        if (!cancelled) setError('تعذر تحميل الإعلان. حاول مجدداً.');
+        if (!cancelled) setError(t('listingLoadError'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -82,7 +84,7 @@ export function ListingDetailPage({ listingId }: Props) {
   if (error || !listing) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16">
-        <EmptyState title={error || 'الإعلان غير متوفر'} subtitle="عودة إلى قائمة الإعلانات للمتابعة." />
+        <EmptyState title={error || t('listingUnavailable')} subtitle={t('backToListings')} />
         <div className="text-center mt-4">
           <a href={href('/listings')} className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
             عرض كل الإعلانات
@@ -112,7 +114,7 @@ export function ListingDetailPage({ listingId }: Props) {
       });
       setOrderSent(true);
     } catch {
-      setOrderError('تعذر إرسال الطلب. تحقق من معلوماتك وحاول مجدداً.');
+      setOrderError(t('orderError'));
     } finally {
       setSubmitting(false);
     }
@@ -130,16 +132,16 @@ export function ListingDetailPage({ listingId }: Props) {
       setCommentForm({ author_name: '', body: '' });
       setCommentSent(true);
     } catch {
-      setCommentError('تعذر نشر التعليق. حاول مجدداً.');
+      setCommentError(t('commentError'));
     }
   };
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
       <nav className="flex items-center gap-1 text-xs text-stone-500 mb-4">
-        <a href={href('/')} className="hover:text-emerald-700">الرئيسية</a>
+        <a href={href('/')} className="hover:text-emerald-700">{t('home')}</a>
         <ChevronRight className="w-3 h-3" />
-        <a href={href('/listings')} className="hover:text-emerald-700">الإعلانات</a>
+        <a href={href('/listings')} className="hover:text-emerald-700">{t('adListings')}</a>
         {listing.category && (
           <>
             <ChevronRight className="w-3 h-3" />
@@ -156,7 +158,7 @@ export function ListingDetailPage({ listingId }: Props) {
             {images.length > 0 ? (
               <img src={images[imageIdx]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-stone-400 text-sm">بلا صورة</div>
+              <div className="w-full h-full flex items-center justify-center text-stone-400 text-sm">{t('noImage')}</div>
             )}
           </div>
           {images.length > 1 && (
@@ -206,14 +208,14 @@ export function ListingDetailPage({ listingId }: Props) {
           </div>
 
           <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap min-h-[3rem]">
-            {listing.description || 'لا يوجد وصف.'}
+            {listing.description || t('noDescription')}
           </p>
 
           <div className="rounded-xl bg-stone-50 border border-stone-200 p-4 space-y-2">
-            <h3 className="text-xs font-bold text-stone-500">معلومات البائع</h3>
+            <h3 className="text-xs font-bold text-stone-500">{t('sellerInfo')}</h3>
             <p className="flex items-center gap-2 text-sm text-stone-800">
               <User className="w-4 h-4 text-emerald-700" />
-              {listing.seller_name || 'بائع'}
+              {listing.seller_name || t('seller')}
             </p>
           </div>
 
@@ -247,9 +249,9 @@ export function ListingDetailPage({ listingId }: Props) {
           {orderSent ? (
             <div className="text-center py-6 space-y-3">
               <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-600" />
-              <h3 className="font-extrabold text-stone-900">تم إرسال طلبك بنجاح</h3>
+              <h3 className="font-extrabold text-stone-900">{t('orderSuccess')}</h3>
               <p className="text-sm text-stone-500">
-                سيتواصل معك البائع قريباً. لتسريع الاتفاق، راسله مباشرة على واتساب:
+                {t('sellerWillContact')}
               </p>
               <a
                 href={whatsappLink(listing.seller_phone, listing, {
@@ -267,10 +269,10 @@ export function ListingDetailPage({ listingId }: Props) {
             </div>
           ) : (
             <form onSubmit={submitOrder} className="space-y-4">
-              <h3 className="font-extrabold text-stone-900">طلب المنتج مباشرة</h3>
+              <h3 className="font-extrabold text-stone-900">{t('orderDirect')}</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-xs font-semibold text-stone-600">الاسم الكامل *</span>
+                  <span className="text-xs font-semibold text-stone-600">{t('fullName')}</span>
                   <input
                     required
                     value={order.buyer_name}
@@ -279,7 +281,7 @@ export function ListingDetailPage({ listingId }: Props) {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-stone-600">رقم الهاتف *</span>
+                  <span className="text-xs font-semibold text-stone-600">{t('phoneRequired')}</span>
                   <input
                     required
                     dir="ltr"
@@ -291,7 +293,7 @@ export function ListingDetailPage({ listingId }: Props) {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-stone-600">الكمية</span>
+                  <span className="text-xs font-semibold text-stone-600">{t('quantity')}</span>
                   <input
                     type="number"
                     min={1}
@@ -303,28 +305,28 @@ export function ListingDetailPage({ listingId }: Props) {
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-xs font-semibold text-stone-600">الولاية *</span>
+                  <span className="text-xs font-semibold text-stone-600">{t('wilayaRequired')}</span>
                   <input required value={order.buyer_wilaya ?? ''} onChange={(e) => setOrder({ ...order, buyer_wilaya: e.target.value })} placeholder="مثال: البليدة" className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-stone-600">البلدية *</span>
+                  <span className="text-xs font-semibold text-stone-600">{t('municipality')}</span>
                   <input required value={order.buyer_municipality ?? ''} onChange={(e) => setOrder({ ...order, buyer_municipality: e.target.value })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                 </label>
               </div>
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">العنوان بالتفصيل *</span>
+                <span className="text-xs font-semibold text-stone-600">{t('detailedAddress')}</span>
                 <textarea required rows={2} value={order.buyer_address ?? ''} onChange={(e) => setOrder({ ...order, buyer_address: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">طريقة التوصيل *</span>
+                <span className="text-xs font-semibold text-stone-600">{t('deliveryMethod')}</span>
                 <select required value={order.delivery_method ?? 'seller'} onChange={(e) => setOrder({ ...order, delivery_method: e.target.value as 'seller' | 'courier' })} className="mt-1 w-full h-11 px-3 rounded-xl border border-stone-300 text-sm bg-white">
-                  <option value="seller">التوصيل من طرف البائع</option>
-                  <option value="courier">شركة توصيل يختارها البائع</option>
+                  <option value="seller">{t('sellerDelivery')}</option>
+                  <option value="courier">{t('courierDelivery')}</option>
                 </select>
-                <span className="block text-[11px] text-stone-500 mt-1">يتم الاتفاق على تكاليف وموعد التوصيل مباشرة بين البائع والمشتري.</span>
+                <span className="block text-[11px] text-stone-500 mt-1">{t('deliveryAgreement')}</span>
               </label>
               <label className="block">
-                <span className="text-xs font-semibold text-stone-600">ملاحظة (اختياري)</span>
+                <span className="text-xs font-semibold text-stone-600">{t('optionalNote')}</span>
                 <textarea
                   rows={3}
                   value={order.note}
@@ -344,7 +346,7 @@ export function ListingDetailPage({ listingId }: Props) {
                 disabled={submitting}
                 className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 disabled:opacity-60 transition-colors"
               >
-                {submitting ? 'جارٍ الإرسال…' : 'إرسال الطلب للبائع'}
+                {submitting ? t('sending') : t('sendOrder')}
               </button>
             </form>
           )}
@@ -353,11 +355,11 @@ export function ListingDetailPage({ listingId }: Props) {
 
       <section className="mt-10 grid md:grid-cols-2 gap-8 items-start">
         <div>
-          <h2 className="text-lg font-extrabold text-stone-900 mb-4">التعليقات ({comments.length})</h2>
+          <h2 className="text-lg font-extrabold text-stone-900 mb-4">{t('comments')} ({comments.length})</h2>
           <div className="space-y-3 mb-6">
             {comments.length === 0 ? (
               <p className="text-sm text-stone-500 bg-white border border-dashed border-stone-300 rounded-2xl p-6 text-center">
-                لا توجد تعليقات بعد. كن أول من يعلّق!
+                {t('noComments')}
               </p>
             ) : (
               comments.map((c) => (
@@ -372,7 +374,7 @@ export function ListingDetailPage({ listingId }: Props) {
             )}
           </div>
           <form onSubmit={submitComment} className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
-            <h3 className="font-bold text-sm text-stone-900">أضف تعليقاً</h3>
+            <h3 className="font-bold text-sm text-stone-900">{t('addComment')}</h3>
             <input
               required
               placeholder="اسمك"
@@ -388,7 +390,7 @@ export function ListingDetailPage({ listingId }: Props) {
               onChange={(e) => setCommentForm({ ...commentForm, body: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
-            {commentSent && <p className="text-xs text-emerald-700">تم استلام تعليقك وسيظهر بعد مراجعة الإدارة، شكراً لك!</p>}
+            {commentSent && <p className="text-xs text-emerald-700">{t('commentReceived')}</p>}
             {commentError && <p className="text-xs text-red-600">{commentError}</p>}
             <button
               type="submit"
@@ -403,7 +405,7 @@ export function ListingDetailPage({ listingId }: Props) {
         <div>
           {similar.length > 0 && (
             <>
-              <h2 className="text-lg font-extrabold text-stone-900 mb-4">إعلانات مشابهة</h2>
+              <h2 className="text-lg font-extrabold text-stone-900 mb-4">{t('similarListings')}</h2>
               <div className="grid grid-cols-2 gap-4">
                 {similar.slice(0, 4).map((l) => <ListingCard key={l.id} listing={l} />)}
               </div>
