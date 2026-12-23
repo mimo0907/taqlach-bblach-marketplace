@@ -1,6 +1,6 @@
 import { Search, ShoppingCart, LayoutDashboard, Menu, X, Store } from 'lucide-react';
 import { useState } from 'react';
-import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import { SITE_NAME } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { useLanguage } from '@/lib/i18n';
 
@@ -134,7 +134,7 @@ export function Footer() {
             </span>
             <span className="font-bold text-white text-lg">{SITE_NAME}</span>
           </div>
-          <p className="text-sm leading-relaxed text-stone-400">{SITE_TAGLINE}</p>
+          <p className="text-sm leading-relaxed text-stone-400">{t('tagline')}</p>
           <div className="flex gap-4 mt-4 text-white text-sm underline">
             <a href="https://www.facebook.com/share/1NJvyVdHL7/" target="_blank" rel="noreferrer">{t('facebook')}</a>
             <a href="https://www.instagram.com/liona5833?jplx=MXI4bm02cTk4aHJqNQ==" target="_blank" rel="noreferrer">{t('instagram')}</a>
