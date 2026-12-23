@@ -91,7 +91,8 @@ export function Header() {
 }
 
 export function SearchBar({ initial = '' }: { initial?: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isRtl = language === 'ar';
   const [term, setTerm] = useState(initial);
   return (
     <form
@@ -102,18 +103,18 @@ export function SearchBar({ initial = '' }: { initial?: string }) {
       className="flex w-full"
     >
       <div className="relative flex-1">
-        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+        <Search className={`absolute ${isRtl ? "right-3" : "left-3"} top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400`} />
         <input
           type="search"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder={t('searchPlaceholder')}
-          className="w-full h-11 pr-10 pl-3 rounded-r-xl border border-stone-300 border-l-0 bg-white text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          className={`w-full h-11 ${isRtl ? "pr-10 pl-3 rounded-r-xl border-l-0" : "pl-10 pr-3 rounded-l-xl border-r-0"} border border-stone-300 bg-white text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500`}
         />
       </div>
       <button
         type="submit"
-        className="h-11 px-5 rounded-l-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition-colors"
+        className={`h-11 px-5 ${isRtl ? "rounded-l-xl" : "rounded-r-xl"} bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition-colors`}
       >
         {t('search')}
       </button>
