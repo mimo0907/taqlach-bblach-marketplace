@@ -1,6 +1,6 @@
 import { Search, ShoppingCart, LayoutDashboard, Menu, X, Store } from 'lucide-react';
 import { useState } from 'react';
-import { SITE_NAME } from '@/lib/constants';
+import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { useLanguage } from '@/lib/i18n';
 
