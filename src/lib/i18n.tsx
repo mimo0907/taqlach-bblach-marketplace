@@ -11,7 +11,7 @@ const messages = {
     tiktok: 'تيك توك', whatsapp: 'واتساب', quickLinks: 'روابط سريعة',
     newAd: 'نشر إعلان جديد', note: 'ملاحظة',
     footerNote: 'كل الإعلانات تُراجع من طرف فريق الإدارة قبل النشر. التواصل والاتفاق يتم مباشرة بين البائع والمشتري عبر واتساب.',
-    rights: 'جميع الحقوق محفوظة', language: 'اللغة',
+    rights: 'جميع الحقوق محفوظة', language: 'اللغة', filter: 'تصفية:', all: 'الكل', wilaya: 'الولاية:', allWilayas: 'كل الولايات', searchResults: 'نتائج البحث عن:', inCategory: 'في:', adCount: 'إعلان', noMatches: 'ما لقيناش إعلانات بهاد المواصفات', tryOther: 'جرّب كلمة بحث أخرى أو غيّر التصنيف / الولاية.', loadListingsError: 'تعذر تحميل الإعلانات. حاول مجدداً.',
   },
   fr: {
     home: 'Accueil', listings: 'Toutes les annonces', post: 'Publier une annonce',
@@ -21,7 +21,7 @@ const messages = {
     tiktok: 'TikTok', whatsapp: 'WhatsApp', quickLinks: 'Liens rapides',
     newAd: 'Publier une nouvelle annonce', note: 'Remarque',
     footerNote: 'Toutes les annonces sont vérifiées par l’équipe avant publication. Le vendeur et l’acheteur communiquent directement via WhatsApp.',
-    rights: 'Tous droits réservés', language: 'Langue',
+    rights: 'Tous droits réservés', language: 'Langue', filter: 'Filtrer :', all: 'Tout', wilaya: 'Wilaya :', allWilayas: 'Toutes les wilayas', searchResults: 'Résultats pour :', inCategory: 'Dans :', adCount: 'annonces', noMatches: 'Aucune annonce ne correspond à ces critères', tryOther: 'Essayez un autre mot-clé ou modifiez la catégorie / wilaya.', loadListingsError: 'Impossible de charger les annonces. Réessayez.',
   },
   en: {
     home: 'Home', listings: 'All listings', post: 'Post an ad',
@@ -31,7 +31,7 @@ const messages = {
     tiktok: 'TikTok', whatsapp: 'WhatsApp', quickLinks: 'Quick links',
     newAd: 'Post a new ad', note: 'Note',
     footerNote: 'All listings are reviewed by the admin team before publication. Buyers and sellers communicate directly through WhatsApp.',
-    rights: 'All rights reserved', language: 'Language',
+    rights: 'All rights reserved', language: 'Language', filter: 'Filter:', all: 'All', wilaya: 'Wilaya:', allWilayas: 'All wilayas', searchResults: 'Search results for:', inCategory: 'In:', adCount: 'listings', noMatches: 'No listings match these criteria', tryOther: 'Try another search term or change the category / wilaya.', loadListingsError: 'Could not load listings. Please try again.',
   },
 } as const;
 
