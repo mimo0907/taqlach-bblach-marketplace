@@ -6,7 +6,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { Listing } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode } from '@/lib/constants';
 import { href } from '@/lib/router';
-import { useLanguage } from '@/lib/i18n';
+import { useLanguage, translateWilaya } from '@/lib/i18n';
 
 const iconMap: Record<string, LucideIcon> = {
   tv: Tv, phone: Smartphone, car: Car, building: Building2, armchair: Armchair,
@@ -26,7 +26,7 @@ const createPlaceholderImage = (label: string) =>
   );
 
 export function ListingCard({ listing }: { listing: Listing }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const placeholderImage = createPlaceholderImage(t('noImage'));
   const image = listing.images?.[0] ?? placeholderImage;
 
@@ -60,7 +60,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           {listing.wilaya && (
             <span className="inline-flex items-center gap-1">
               <MapPin className="w-3 h-3" />
-              {wilayaCode(listing.wilaya)} {listing.wilaya}
+              {wilayaCode(listing.wilaya)} {translateWilaya(listing.wilaya, language)}
             </span>
           )}
           <span className="inline-flex items-center gap-1">
