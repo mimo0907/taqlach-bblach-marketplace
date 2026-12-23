@@ -43,7 +43,7 @@ export function PostAdPage() {
     for (const f of Array.from(list)) {
       if (!f.type.startsWith('image/')) continue;
       if (f.size > MAX_SIZE_MB * 1024 * 1024) {
-        setError(`الصورة «${f.name}» أكبر من ${MAX_SIZE_MB} ميغا. اختر صورة أصغر.`);
+        setError(`${t('imageTooLargePrefix')}${f.name}${t('imageTooLargeMiddle')} ${MAX_SIZE_MB} ${t('imageTooLargeSuffix')}`);
         continue;
       }
       valid.push(f);
@@ -128,7 +128,7 @@ export function PostAdPage() {
           <input
             required
             maxLength={120}
-            placeholder="مثال: هاتف Samsung A54 بحالة ممتازة"
+            placeholder={t('titlePlaceholder')}
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             className={inputCls}
@@ -172,7 +172,7 @@ export function PostAdPage() {
             type="number"
             min={0}
             step={100}
-            placeholder="مثال: 45000"
+            placeholder={t('pricePlaceholder')}
             value={form.price}
             onChange={(e) => setForm({ ...form, price: e.target.value })}
             className={inputCls}
@@ -185,7 +185,7 @@ export function PostAdPage() {
             required
             rows={5}
             maxLength={2000}
-            placeholder="اذكر حالة المنتج، مدة الاستعمال، سبب البيع…"
+            placeholder={t('descriptionPlaceholder')}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             className="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -197,12 +197,12 @@ export function PostAdPage() {
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-3">
             {previews.map((src, i) => (
               <div key={src} className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200">
-                <img src={src} alt={`صورة ${i + 1}`} className="w-full h-full object-cover" />
+                <img src={src} alt={`${t('imageAlt')} ${i + 1}`} className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
                   className="absolute top-1 left-1 w-6 h-6 rounded-lg bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                  aria-label="حذف الصورة"
+                  aria-label={t('deleteImage')}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
