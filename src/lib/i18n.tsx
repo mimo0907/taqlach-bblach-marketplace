@@ -35,6 +35,39 @@ const messages = {
   },
 } as const;
 
+
+const wilayaNames: Record<string, { fr: string; en: string }> = {
+  'أدرار': { fr: 'Adrar', en: 'Adrar' }, 'الشلف': { fr: 'Chlef', en: 'Chlef' },
+  'الأغواط': { fr: 'Laghouat', en: 'Laghouat' }, 'أم البواقي': { fr: 'Oum El Bouaghi', en: 'Oum El Bouaghi' },
+  'باتنة': { fr: 'Batna', en: 'Batna' }, 'بجاية': { fr: 'Béjaïa', en: 'Bejaia' },
+  'بسكرة': { fr: 'Biskra', en: 'Biskra' }, 'بشار': { fr: 'Béchar', en: 'Bechar' },
+  'البليدة': { fr: 'Blida', en: 'Blida' }, 'البويرة': { fr: 'Bouira', en: 'Bouira' },
+  'تمنراست': { fr: 'Tamanrasset', en: 'Tamanrasset' }, 'تبسة': { fr: 'Tébessa', en: 'Tebessa' },
+  'تلمسان': { fr: 'Tlemcen', en: 'Tlemcen' }, 'تيارت': { fr: 'Tiaret', en: 'Tiaret' },
+  'تيزي وزو': { fr: 'Tizi Ouzou', en: 'Tizi Ouzou' }, 'الجزائر': { fr: 'Alger', en: 'Algiers' },
+  'الجلفة': { fr: 'Djelfa', en: 'Djelfa' }, 'جيجل': { fr: 'Jijel', en: 'Jijel' },
+  'سطيف': { fr: 'Sétif', en: 'Setif' }, 'سعيدة': { fr: 'Saïda', en: 'Saida' },
+  'سكيكدة': { fr: 'Skikda', en: 'Skikda' }, 'سيدي بلعباس': { fr: 'Sidi Bel Abbès', en: 'Sidi Bel Abbes' },
+  'عنابة': { fr: 'Annaba', en: 'Annaba' }, 'قالمة': { fr: 'Guelma', en: 'Guelma' },
+  'قسنطينة': { fr: 'Constantine', en: 'Constantine' }, 'المدية': { fr: 'Médéa', en: 'Medea' },
+  'مستغانم': { fr: 'Mostaganem', en: 'Mostaganem' }, 'المسيلة': { fr: "M'Sila", en: "M'Sila" },
+  'معسكر': { fr: 'Mascara', en: 'Mascara' }, 'ورقلة': { fr: 'Ouargla', en: 'Ouargla' },
+  'وهران': { fr: 'Oran', en: 'Oran' }, 'البيض': { fr: 'El Bayadh', en: 'El Bayadh' },
+  'إليزي': { fr: 'Illizi', en: 'Illizi' }, 'برج بوعريريج': { fr: 'Bordj Bou Arréridj', en: 'Bordj Bou Arreridj' },
+  'بومرداس': { fr: 'Boumerdès', en: 'Boumerdes' }, 'الطارف': { fr: 'El Tarf', en: 'El Tarf' },
+  'تندوف': { fr: 'Tindouf', en: 'Tindouf' }, 'تيسمسيلت': { fr: 'Tissemsilt', en: 'Tissemsilt' },
+  'الوادي': { fr: 'El Oued', en: 'El Oued' }, 'خنشلة': { fr: 'Khenchela', en: 'Khenchela' },
+  'سوق أهراس': { fr: 'Souk Ahras', en: 'Souk Ahras' }, 'تيبازة': { fr: 'Tipaza', en: 'Tipaza' },
+  'ميلة': { fr: 'Mila', en: 'Mila' }, 'عين الدفلى': { fr: 'Aïn Defla', en: 'Ain Defla' },
+  'النعامة': { fr: 'Naâma', en: 'Naama' }, 'عين تموشنت': { fr: 'Aïn Témouchent', en: 'Ain Temouchent' },
+  'غرداية': { fr: 'Ghardaïa', en: 'Ghardaia' }, 'غليزان': { fr: 'Relizane', en: 'Relizane' },
+};
+
+export function translateWilaya(name: string, language: Language) {
+  if (language === 'ar') return name;
+  return wilayaNames[name]?.[language] ?? name;
+}
+
 type MessageKey = keyof typeof messages.ar;
 type LanguageContextValue = {
   language: Language;
