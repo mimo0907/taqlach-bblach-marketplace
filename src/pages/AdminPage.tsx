@@ -348,7 +348,7 @@ function ListingsAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending');
   const [rejectId, setRejectId] = useState('');
   const [reason, setReason] = useState('');
@@ -465,7 +465,7 @@ function OrdersAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (orders.length === 0) return <EmptyState title={t('emptyOrders')} subtitle={t('emptyOrdersHint')} />;
   const statuses = [
     { value: 'new', label: t('newStatus') }, { value: 'contacted', label: t('contactedStatus') },
@@ -514,7 +514,7 @@ function CommentsAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (comments.length === 0) {
     return <EmptyState title={t('emptyComments')} />;
   }
