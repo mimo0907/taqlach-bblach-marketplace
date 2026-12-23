@@ -9,7 +9,7 @@ import { ListingCard, CategoryIcon, EmptyState } from '@/components/ListingCard'
 import { useLanguage, translateCategory } from '@/lib/i18n';
 
 export function HomePage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [latest, setLatest] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
