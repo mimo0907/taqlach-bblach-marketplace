@@ -1,4 +1,5 @@
 import { useRoute } from '@/lib/router';
+import { LanguageProvider } from '@/lib/i18n';
 import { Header, Footer } from '@/components/Layout';
 import { HomePage } from '@/pages/HomePage';
 import { ListingsPage } from '@/pages/ListingsPage';
@@ -20,11 +21,13 @@ function App() {
   else page = <HomePage />;
 
   return (
+    <LanguageProvider>
     <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900">
       <Header />
       <main className="flex-1">{page}</main>
       <Footer />
     </div>
+    </LanguageProvider>
   );
 }
 
