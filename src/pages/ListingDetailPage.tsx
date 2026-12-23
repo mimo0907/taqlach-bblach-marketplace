@@ -193,7 +193,7 @@ export function ListingDetailPage({ listingId }: Props) {
               <span className="inline-flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5">
                 <MapPin className="w-3.5 h-3.5 text-emerald-700" />
                 {wilayaCode(listing.wilaya) && <b className="text-stone-700">{wilayaCode(listing.wilaya)}</b>}
-                {listing.wilaya}
+                {translateWilaya(listing.wilaya, language)}
               </span>
             )}
             <span className="inline-flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5">
