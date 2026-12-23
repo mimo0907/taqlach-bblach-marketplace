@@ -7,14 +7,14 @@ import type { Comment, Listing, Order } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode, whatsappLink } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
-import { useLanguage } from '@/lib/i18n';
+import { useLanguage, translateWilaya } from '@/lib/i18n';
 
 interface Props {
   listingId: string;
 }
 
 export function ListingDetailPage({ listingId }: Props) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [listing, setListing] = useState<Listing | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [similar, setSimilar] = useState<Listing[]>([]);
