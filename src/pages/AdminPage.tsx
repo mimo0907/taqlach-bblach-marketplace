@@ -18,7 +18,7 @@ type Tab = 'listings' | 'orders' | 'comments' | 'categories';
 const STORAGE_KEY = 'ta9la9_admin_code';
 
 export function AdminPage() {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [code, setCode] = useState('');
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(false);
