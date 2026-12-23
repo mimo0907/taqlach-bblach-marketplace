@@ -6,10 +6,10 @@ import { WILAYAS } from '@/lib/constants';
 import { useRoute, navigate } from '@/lib/router';
 import { SearchBar } from '@/components/Layout';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
-import { useLanguage } from '@/lib/i18n';
+import { useLanguage, translateWilaya } from '@/lib/i18n';
 
 export function ListingsPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { params } = useRoute();
   const search = params.get('q') ?? '';
   const categorySlug = params.get('category') ?? '';
@@ -114,14 +114,14 @@ export function ListingsPage() {
           >
             <option value="">{t('allWilayas')}</option>
             {WILAYAS.map((w) => (
-              <option key={w} value={w}>{w}</option>
+              <option key={w} value={w}>{translateWilaya(w, language)}</option>
             ))}
           </select>
           {(search || activeCategory || wilaya) && (
             <span className="text-xs text-stone-500">
               {search && <>{t('searchResults')} «{search}» </>}
               {activeCategory && <>{t('inCategory')} {activeCategory.name} </>}
-              {wilaya && <>— {wilaya}</>}
+              {wilaya && <>— {translateWilaya(wilaya, language)}</>}
             </span>
           )}
         </div>
