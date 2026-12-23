@@ -63,7 +63,7 @@ export function ListingDetailPage({ listingId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [listingId]);
+  }, [listingId, t]);
 
   if (loading) {
     return (
@@ -87,7 +87,7 @@ export function ListingDetailPage({ listingId }: Props) {
         <EmptyState title={error || t('listingUnavailable')} subtitle={t('backToListings')} />
         <div className="text-center mt-4">
           <a href={href('/listings')} className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
-            عرض كل الإعلانات
+            {t('viewListings')}
           </a>
         </div>
       </div>
@@ -229,7 +229,7 @@ export function ListingDetailPage({ listingId }: Props) {
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-colors shadow-sm"
             >
               <ShoppingCart className="w-4 h-4" />
-              اطلب المنتج
+              {t('orderProduct')}
             </button>
             <a
               href={whatsappLink(listing.seller_phone, listing)}
@@ -238,7 +238,7 @@ export function ListingDetailPage({ listingId }: Props) {
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#25D366] text-white font-bold text-sm hover:brightness-95 transition-all shadow-sm"
             >
               <MessageCircle className="w-4 h-4" />
-              واتساب البائع
+              {t('sellerWhatsapp')}
             </a>
           </div>
         </div>
@@ -264,7 +264,7 @@ export function ListingDetailPage({ listingId }: Props) {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-sm hover:brightness-95"
               >
                 <MessageCircle className="w-4 h-4" />
-                متابعة على واتساب
+                {t('continueWhatsapp')}
               </a>
             </div>
           ) : (
@@ -397,7 +397,7 @@ export function ListingDetailPage({ listingId }: Props) {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-stone-900 text-white font-bold text-sm hover:bg-stone-800 transition-colors"
             >
               <Send className="w-4 h-4" />
-              نشر التعليق
+              {t('postComment')}
             </button>
           </form>
         </div>
