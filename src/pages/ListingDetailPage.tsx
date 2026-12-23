@@ -183,7 +183,7 @@ export function ListingDetailPage({ listingId }: Props) {
             <h1 className="text-2xl font-extrabold text-stone-900 leading-snug">{listing.title}</h1>
             {listing.price !== null && (
               <span className="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-lg shadow-sm">
-                {formatPrice(listing.price)}
+                {formatPrice(listing.price, language)}
               </span>
             )}
           </div>
@@ -198,7 +198,7 @@ export function ListingDetailPage({ listingId }: Props) {
             )}
             <span className="inline-flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5">
               <Clock className="w-3.5 h-3.5 text-emerald-700" />
-              {formatDate(listing.created_at)}
+              {formatDate(listing.created_at, language)}
             </span>
             {listing.category && (
               <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-2.5 py-1.5 font-medium">
