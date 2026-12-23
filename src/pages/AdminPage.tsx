@@ -391,7 +391,7 @@ function ListingsAdmin({
                 </div>
                 <p className="text-xs text-stone-500 mt-1 line-clamp-2">{l.description}</p>
                 <div className="flex flex-wrap gap-3 mt-2 text-[11px] text-stone-500">
-                  <span className="font-bold text-emerald-700">{formatPrice(l.price)}</span>
+                  <span className="font-bold text-emerald-700">{formatPrice(l.price, language)}</span>
                   {l.wilaya && <span>{l.wilaya}</span>}
                   {l.category && <span>{l.category.name}</span>}
                   <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />{l.seller_name}</span>
