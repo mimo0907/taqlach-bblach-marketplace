@@ -6,7 +6,7 @@ import { WILAYAS } from '@/lib/constants';
 import { useRoute, navigate } from '@/lib/router';
 import { SearchBar } from '@/components/Layout';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
-import { useLanguage, translateWilaya } from '@/lib/i18n';
+import { useLanguage, translateWilaya, translateCategory } from '@/lib/i18n';
 
 export function ListingsPage() {
   const { t, language } = useLanguage();
@@ -120,7 +120,7 @@ export function ListingsPage() {
           {(search || activeCategory || wilaya) && (
             <span className="text-xs text-stone-500">
               {search && <>{t('searchResults')} «{search}» </>}
-              {activeCategory && <>{t('inCategory')} {activeCategory.name} </>}
+              {activeCategory && <>{t('inCategory')} {translateCategory(activeCategory.slug, activeCategory.name, language)} </>}
               {wilaya && <>— {translateWilaya(wilaya, language)}</>}
             </span>
           )}
@@ -129,7 +129,7 @@ export function ListingsPage() {
 
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-extrabold text-stone-900">
-          {activeCategory ? activeCategory.name : t('listings')}
+          {activeCategory ? translateCategory(activeCategory.slug, activeCategory.name, language) : t('listings')}
         </h1>
         {!loading && !error && (
           <span className="text-sm text-stone-500">{count} {t('adCount')}</span>
