@@ -193,7 +193,7 @@ export function PostAdPage() {
         </label>
 
         <div>
-          <span className="text-sm font-semibold text-stone-700">{t('imageCount')} {MAX_IMAGES})</span>
+          <span className="text-sm font-semibold text-stone-700">{t('imageCount')} {MAX_IMAGES} {t('imageCountSuffix')}</span>
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-3">
             {previews.map((src, i) => (
               <div key={src} className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200">
@@ -225,7 +225,7 @@ export function PostAdPage() {
               </label>
             )}
           </div>
-          <p className="text-[11px] text-stone-400 mt-1.5">{t('imageFormat')} {MAX_SIZE_MB} MB par image.</p>
+          <p className="text-[11px] text-stone-400 mt-1.5">{t('imageFormat')} {MAX_SIZE_MB} {t('imageFormatSuffix')}</p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
