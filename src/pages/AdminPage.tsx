@@ -18,7 +18,7 @@ type Tab = 'listings' | 'orders' | 'comments' | 'categories';
 const STORAGE_KEY = 'ta9la9_admin_code';
 
 export function AdminPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [code, setCode] = useState('');
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -396,7 +396,7 @@ function ListingsAdmin({
                   {l.category && <span>{l.category.name}</span>}
                   <span className="inline-flex items-center gap-1"><User className="w-3 h-3" />{l.seller_name}</span>
                   <span dir="ltr" className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{l.seller_phone}</span>
-                  <span>{formatDate(l.created_at)}</span>
+                  <span>{formatDate(l.created_at, language)}</span>
                 </div>
                 {l.status === 'rejected' && l.rejection_reason && (
                   <p className="text-[11px] text-red-600 mt-1">{t('rejectionReason')} {l.rejection_reason}</p>
@@ -480,9 +480,9 @@ function OrdersAdmin({
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-stone-900">{o.buyer_name}</span>
               <StatusPill status={o.status} />
-              <span className="text-[11px] text-stone-400">{formatDate(o.created_at)}</span>
+              <span className="text-[11px] text-stone-400">{formatDate(o.created_at, language)}</span>
             </div>
-            <p className="text-xs text-stone-600">{t('orderWord')} <b>{o.quantity}</b> × «{o.listing?.title ?? t('deletedListing')}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity)}</>}</p>
+            <p className="text-xs text-stone-600">{t('orderWord')} <b>{o.quantity}</b> × «{o.listing?.title ?? t('deletedListing')}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity, language)}</>}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-500">
               <span dir="ltr" className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{o.buyer_phone}</span>
               {o.buyer_wilaya && <span>{t('wilayaLabel')} {o.buyer_wilaya}</span>}
@@ -526,7 +526,7 @@ function CommentsAdmin({
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-sm text-stone-900">{c.author_name}</span>
               <StatusPill status={c.status} />
-              <span className="text-[11px] text-stone-400">{formatDate(c.created_at)}</span>
+              <span className="text-[11px] text-stone-400">{formatDate(c.created_at, language)}</span>
             </div>
             <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">{c.body}</p>
           </div>
