@@ -47,7 +47,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         />
         {listing.price !== null && (
           <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-600/95 text-white text-xs font-bold shadow">
-            {formatPrice(listing.price)}
+            {formatPrice(listing.price, language)}
           </span>
         )}
       </div>
@@ -65,7 +65,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           )}
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3 h-3" />
-            {formatDate(listing.created_at)}
+            {formatDate(listing.created_at, language)}
           </span>
           <span className="inline-flex items-center gap-1 text-emerald-700 font-medium mr-auto">
             <Eye className="w-3 h-3" />
