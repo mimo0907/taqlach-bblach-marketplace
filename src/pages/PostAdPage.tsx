@@ -234,7 +234,7 @@ export function PostAdPage() {
             <input
               required
               maxLength={80}
-              placeholder="{t('sellerPlaceholder')}"
+              placeholder={t('sellerPlaceholder')}
               value={form.seller_name}
               onChange={(e) => setForm({ ...form, seller_name: e.target.value })}
               className={inputCls}
@@ -268,7 +268,7 @@ export function PostAdPage() {
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          {submitting ? '{t('submitting')}' : '{t('sendReview')}'}
+          {submitting ? t('submitting') : t('sendReview')}
         </button>
         <p className="text-[11px] text-stone-400 text-center">
           {t('consent')}
