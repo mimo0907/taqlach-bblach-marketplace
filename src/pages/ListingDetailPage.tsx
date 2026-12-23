@@ -202,7 +202,7 @@ export function ListingDetailPage({ listingId }: Props) {
             </span>
             {listing.category && (
               <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-2.5 py-1.5 font-medium">
-                {listing.category.name}
+                {translateCategory(listing.category.slug, listing.category.name, language)}
               </span>
             )}
           </div>
