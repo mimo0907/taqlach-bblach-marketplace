@@ -11,12 +11,14 @@ import type { Category, Comment, Listing, Order } from '@/lib/types';
 import { formatPrice, formatDate, whatsappLink } from '@/lib/constants';
 import { CategoryIcon } from '@/components/ListingCard';
 import { EmptyState } from '@/components/ListingCard';
+import { useLanguage } from '@/lib/i18n';
 
 type Tab = 'listings' | 'orders' | 'comments' | 'categories';
 
 const STORAGE_KEY = 'ta9la9_admin_code';
 
 export function AdminPage() {
+  const { t } = useLanguage();
   const [code, setCode] = useState('');
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -53,11 +55,11 @@ export function AdminPage() {
       setComments(data.comments);
       setCounts(data.counts);
     } catch {
-      setDataError('تعذر تحميل البيانات. قد تكون الجلسة منتهية — أعد تسجيل الدخول.');
+      setDataError(t('dataError'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (authed && code) {
@@ -93,10 +95,10 @@ export function AdminPage() {
         sessionStorage.setItem(STORAGE_KEY, code);
         setAuthed(true);
       } else {
-        setLoginError('الرمز غير صحيح، أو تم تجاوز عدد المحاولات المسموح. حاول بعد قليل.');
+        setLoginError(t('loginError'));
       }
     } catch {
-      setLoginError('تعذر التحقق من الرمز. حاول مجدداً.');
+      setLoginError(t('verifyError'));
     } finally {
       setChecking(false);
     }
@@ -122,7 +124,7 @@ export function AdminPage() {
         }
       }
     } catch {
-      setDataError('فشل تنفيذ العملية. حاول مجدداً.');
+      setDataError(t('actionError'));
     } finally {
       setBusyId('');
     }
@@ -132,7 +134,7 @@ export function AdminPage() {
     e.preventDefault();
     setCodeMsg('');
     if (newCode.length < 6) {
-      setCodeMsg('الرمز الجديد يجب أن يكون 6 أحرف على الأقل.');
+      setCodeMsg(t('codeMinError'));
       return;
     }
     try {
@@ -140,9 +142,9 @@ export function AdminPage() {
       sessionStorage.setItem(STORAGE_KEY, newCode);
       setCode(newCode);
       setNewCode('');
-      setCodeMsg('تم تغيير الرمز بنجاح.');
+      setCodeMsg(t('codeChanged'));
     } catch {
-      setCodeMsg('تعذر تغيير الرمز. حاول مجدداً.');
+      setCodeMsg(t('codeChangeError'));
     }
   };
 
@@ -160,8 +162,8 @@ export function AdminPage() {
             <span className="w-14 h-14 mx-auto rounded-2xl bg-stone-900 text-white flex items-center justify-center">
               <Lock className="w-6 h-6" />
             </span>
-            <h1 className="text-xl font-extrabold text-stone-900">لوحة الإدارة</h1>
-            <p className="text-sm text-stone-500">أدخل رمز الإدارة للمتابعة</p>
+            <h1 className="text-xl font-extrabold text-stone-900">{t('adminTitle')}</h1>
+            <p className="text-sm text-stone-500">{t('adminPrompt')}</p>
           </div>
           <input
             required
@@ -184,7 +186,7 @@ export function AdminPage() {
             className="w-full h-12 rounded-xl bg-stone-900 text-white font-bold text-sm hover:bg-stone-800 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
           >
             {checking && <Loader2 className="w-4 h-4 animate-spin" />}
-            {checking ? 'جارٍ التحقق…' : 'دخول'}
+            {checking ? t('verifying') : t('login')}
           </button>
         </form>
       </div>
@@ -194,9 +196,9 @@ export function AdminPage() {
   const pendingListings = listings.filter((l) => l.status === 'pending');
   const tabs: { key: Tab; label: string; icon: typeof LayoutDashboard; badge?: number }[] = [
     { key: 'listings', label: 'الإعلانات', icon: PackageCheck, badge: pendingListings.length },
-    { key: 'orders', label: 'الطلبات', icon: ClipboardList, badge: counts?.newOrders },
-    { key: 'comments', label: 'التعليقات', icon: MessageSquare, badge: counts?.comments },
-    { key: 'categories', label: 'التصنيفات', icon: Tags },
+    { key: 'orders', label: t('orders'), icon: ClipboardList, badge: counts?.newOrders },
+    { key: 'comments', label: t('comments'), icon: MessageSquare, badge: counts?.comments },
+    { key: 'categories', label: t('categories'), icon: Tags },
   ];
 
   return (
@@ -233,12 +235,12 @@ export function AdminPage() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          { label: 'في الانتظار', value: counts?.pending, tone: 'text-amber-600' },
-          { label: 'منشورة', value: counts?.approved, tone: 'text-emerald-600' },
-          { label: 'مرفوضة', value: counts?.rejected, tone: 'text-red-600' },
-          { label: 'الطلبات', value: counts?.orders, tone: 'text-stone-900' },
-          { label: 'طلبات جديدة', value: counts?.newOrders, tone: 'text-blue-600' },
-          { label: 'التعليقات', value: counts?.comments, tone: 'text-stone-900' },
+          { label: t('pendingStatus'), value: counts?.pending, tone: 'text-amber-600' },
+          { label: t('publishedStatus'), value: counts?.approved, tone: 'text-emerald-600' },
+          { label: t('rejectedStatus'), value: counts?.rejected, tone: 'text-red-600' },
+          { label: t('orders'), value: counts?.orders, tone: 'text-stone-900' },
+          { label: t('newOrders'), value: counts?.newOrders, tone: 'text-blue-600' },
+          { label: t('comments'), value: counts?.comments, tone: 'text-stone-900' },
         ].map((s) => (
           <div key={s.label} className="bg-white rounded-2xl border border-stone-200 p-4 text-center">
             <p className={`text-2xl font-extrabold ${s.tone}`}>{s.value ?? '—'}</p>
@@ -301,19 +303,19 @@ export function AdminPage() {
       <form onSubmit={changeCode} className="bg-white rounded-2xl border border-stone-200 p-6 max-w-md space-y-3">
         <h3 className="font-bold text-stone-900 flex items-center gap-2 text-sm">
           <KeyRound className="w-4 h-4 text-emerald-700" />
-          تغيير رمز الإدارة
+          {t('changeCode')}
         </h3>
         <input
           type="password"
           dir="ltr"
           value={newCode}
           onChange={(e) => setNewCode(e.target.value)}
-          placeholder="رمز جديد (6 أحرف على الأقل)"
+          placeholder={t('newCodePlaceholder')}
           className="w-full h-11 px-3 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         {codeMsg && <p className="text-xs text-stone-600">{codeMsg}</p>}
         <button type="submit" className="px-5 py-2.5 rounded-xl bg-stone-900 text-white font-bold text-sm hover:bg-stone-800">
-          حفظ الرمز الجديد
+          {t('saveNewCode')}
         </button>
       </form>
     </div>
@@ -322,17 +324,17 @@ export function AdminPage() {
 
 function StatusPill({ status }: { status: string }) {
   const map: Record<string, { label: string; cls: string }> = {
-    pending: { label: 'في الانتظار', cls: 'bg-amber-100 text-amber-700' },
-    approved: { label: 'منشور', cls: 'bg-emerald-100 text-emerald-700' },
-    rejected: { label: 'مرفوض', cls: 'bg-red-100 text-red-700' },
-    new: { label: 'جديد', cls: 'bg-blue-100 text-blue-700' },
-    contacted: { label: 'تم التواصل', cls: 'bg-stone-100 text-stone-600' },
-    confirmed: { label: 'مؤكد', cls: 'bg-blue-100 text-blue-700' },
-    delivering: { label: 'قيد التوصيل', cls: 'bg-amber-100 text-amber-700' },
-    delivered: { label: 'تم التسليم', cls: 'bg-emerald-100 text-emerald-700' },
-    completed: { label: 'مكتمل (قديم)', cls: 'bg-emerald-100 text-emerald-700' },
-    cancelled: { label: 'ملغى', cls: 'bg-red-100 text-red-700' },
-    hidden: { label: 'مخفي', cls: 'bg-red-100 text-red-700' },
+    pending: { label: t('pendingStatus'), cls: 'bg-amber-100 text-amber-700' },
+    approved: { label: t('publishedBadge'), cls: 'bg-emerald-100 text-emerald-700' },
+    rejected: { label: t('rejectedBadge'), cls: 'bg-red-100 text-red-700' },
+    new: { label: t('newStatus'), cls: 'bg-blue-100 text-blue-700' },
+    contacted: { label: t('contactedStatus'), cls: 'bg-stone-100 text-stone-600' },
+    confirmed: { label: t('confirmedStatus'), cls: 'bg-blue-100 text-blue-700' },
+    delivering: { label: t('deliveringStatus'), cls: 'bg-amber-100 text-amber-700' },
+    delivered: { label: t('deliveredStatus'), cls: 'bg-emerald-100 text-emerald-700' },
+    completed: { label: t('completedOldStatus'), cls: 'bg-emerald-100 text-emerald-700' },
+    cancelled: { label: t('cancelledStatus'), cls: 'bg-red-100 text-red-700' },
+    hidden: { label: t('hiddenStatus'), cls: 'bg-red-100 text-red-700' },
   };
   const s = map[status] ?? { label: status, cls: 'bg-stone-100 text-stone-600' };
   return <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${s.cls}`}>{s.label}</span>;
@@ -362,13 +364,13 @@ function ListingsAdmin({
               filter === f ? 'bg-emerald-600 text-white' : 'bg-white border border-stone-300 text-stone-600 hover:bg-stone-50'
             }`}
           >
-            {f === 'pending' ? 'في الانتظار' : f === 'all' ? 'الكل' : f === 'approved' ? 'المنشورة' : 'المرفوضة'}
+            {f === 'pending' ? t('pendingStatus') : f === 'all' ? t('all') : f === 'approved' ? t('publishedFilter') : t('rejectedFilter')}
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="لا توجد إعلانات في هذه القائمة" />
+        <EmptyState title={t('emptyListings')} />
       ) : (
         filtered.map((l) => (
           <div key={l.id} className="bg-white rounded-2xl border border-stone-200 p-4 space-y-3">
@@ -395,7 +397,7 @@ function ListingsAdmin({
                   <span>{formatDate(l.created_at)}</span>
                 </div>
                 {l.status === 'rejected' && l.rejection_reason && (
-                  <p className="text-[11px] text-red-600 mt-1">سبب الرفض: {l.rejection_reason}</p>
+                  <p className="text-[11px] text-red-600 mt-1">{t('rejectionReason')} {l.rejection_reason}</p>
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -406,7 +408,7 @@ function ListingsAdmin({
                     className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-60"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    موافقة
+                    {t('approve')}
                   </button>
                 )}
                 {l.status !== 'rejected' && (
@@ -415,7 +417,7 @@ function ListingsAdmin({
                     className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-red-50 text-red-700 text-xs font-bold border border-red-200 hover:bg-red-100"
                   >
                     <X className="w-3.5 h-3.5" />
-                    رفض
+                    {t('reject')}
                   </button>
                 )}
                 <button
@@ -424,7 +426,7 @@ function ListingsAdmin({
                   className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-stone-100 text-stone-600 text-xs font-bold hover:bg-stone-200 disabled:opacity-60"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  حذف
+                  {t('delete')}
                 </button>
               </div>
             </div>
@@ -433,7 +435,7 @@ function ListingsAdmin({
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  placeholder="سبب الرفض (اختياري — يظهر داخلياً)"
+                  placeholder={t('rejectReasonPlaceholder')}
                   className="flex-1 min-w-48 h-10 px-3 rounded-lg border border-red-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-red-400"
                 />
                 <button
@@ -443,7 +445,7 @@ function ListingsAdmin({
                   }}
                   className="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700"
                 >
-                  تأكيد الرفض
+                  {t('confirmReject')}
                 </button>
               </div>
             )}
@@ -461,11 +463,11 @@ function OrdersAdmin({
   busyId: string;
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
-  if (orders.length === 0) return <EmptyState title="لا توجد طلبات بعد" subtitle="ستظهر هنا طلبات المشترين على المنتجات." />;
+  if (orders.length === 0) return <EmptyState title={t('emptyOrders')} subtitle={t('emptyOrdersHint')} />;
   const statuses = [
-    { value: 'new', label: 'جديد' }, { value: 'contacted', label: 'تم التواصل' },
-    { value: 'confirmed', label: 'مؤكد' }, { value: 'delivering', label: 'قيد التوصيل' },
-    { value: 'delivered', label: 'تم التسليم' }, { value: 'cancelled', label: 'ملغى' },
+    { value: 'new', label: t('newStatus') }, { value: 'contacted', label: t('contactedStatus') },
+    { value: 'confirmed', label: t('confirmedStatus') }, { value: 'delivering', label: t('deliveringStatus') },
+    { value: 'delivered', label: t('deliveredStatus') }, { value: 'cancelled', label: t('cancelledStatus') },
   ];
   return (
     <div className="space-y-3">
@@ -477,24 +479,24 @@ function OrdersAdmin({
               <StatusPill status={o.status} />
               <span className="text-[11px] text-stone-400">{formatDate(o.created_at)}</span>
             </div>
-            <p className="text-xs text-stone-600">طلب <b>{o.quantity}</b> × «{o.listing?.title ?? 'إعلان محذوف — الطلب محفوظ'}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity)}</>}</p>
+            <p className="text-xs text-stone-600">طلب <b>{o.quantity}</b> × «{o.listing?.title ?? t('deletedListing')}»{o.listing?.price !== null && o.listing?.price !== undefined && <> — {formatPrice(o.listing.price * o.quantity)}</>}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-stone-500">
               <span dir="ltr" className="inline-flex items-center gap-1"><Phone className="w-3 h-3" />{o.buyer_phone}</span>
-              {o.buyer_wilaya && <span>الولاية: {o.buyer_wilaya}</span>}
-              {o.buyer_municipality && <span>البلدية: {o.buyer_municipality}</span>}
-              {o.buyer_address && <span>العنوان: {o.buyer_address}</span>}
-              {o.delivery_method && <span>التوصيل: {o.delivery_method === 'seller' ? 'البائع' : 'شركة توصيل يختارها البائع'}</span>}
-              {o.listing?.seller_name && <span>البائع: {o.listing.seller_name}</span>}
+              {o.buyer_wilaya && <span>{t('wilayaLabel')} {o.buyer_wilaya}</span>}
+              {o.buyer_municipality && <span>{t('municipalityLabel')} {o.buyer_municipality}</span>}
+              {o.buyer_address && <span>{t('addressLabel')} {o.buyer_address}</span>}
+              {o.delivery_method && <span>{t('deliveryLabel')} {o.delivery_method === 'seller' ? t('seller') : t('courierDelivery')}</span>}
+              {o.listing?.seller_name && <span>{t('sellerLabel')} {o.listing.seller_name}</span>}
             </div>
-            {o.note && <p className="text-xs text-stone-500 bg-stone-50 rounded-lg px-2.5 py-1.5">ملاحظة: {o.note}</p>}
+            {o.note && <p className="text-xs text-stone-500 bg-stone-50 rounded-lg px-2.5 py-1.5">{t('noteLabel')} {o.note}</p>}
           </div>
           <div className="flex flex-wrap gap-2 items-center">
-            {o.listing?.seller_phone && <a href={whatsappLink(o.listing.seller_phone, { title: o.listing.title, price: o.listing.price }, o)} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-[#25D366]/10 text-[#128C7E] text-xs font-bold border border-[#25D366]/30 hover:bg-[#25D366]/20">واتساب البائع</a>}
-            <select aria-label="حالة الطلب" value={o.status} onChange={(ev) => onAction({ action: 'set_order_status', order_id: o.id, status: ev.target.value }, `o-${o.id}`)} disabled={busyId === `o-${o.id}`} className="h-9 px-2 rounded-lg border border-stone-300 bg-white text-xs">
+            {o.listing?.seller_phone && <a href={whatsappLink(o.listing.seller_phone, { title: o.listing.title, price: o.listing.price }, o)} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-[#25D366]/10 text-[#128C7E] text-xs font-bold border border-[#25D366]/30 hover:bg-[#25D366]/20">{t('whatsappSeller')}</a>}
+            <select aria-label={t('orderStatus')} value={o.status} onChange={(ev) => onAction({ action: 'set_order_status', order_id: o.id, status: ev.target.value }, `o-${o.id}`)} disabled={busyId === `o-${o.id}`} className="h-9 px-2 rounded-lg border border-stone-300 bg-white text-xs">
               {statuses.map((st) => <option key={st.value} value={st.value}>{st.label}</option>)}
-              {o.status === 'completed' && <option value="completed">مكتمل (حالة قديمة)</option>}
+              {o.status === 'completed' && <option value="completed">{t('completedOldOption')}</option>}
             </select>
-            <button onClick={() => onAction({ action: 'delete_order', order_id: o.id }, `od-${o.id}`)} disabled={busyId === `od-${o.id}`} className="px-3 py-2 rounded-lg bg-stone-100 text-red-600 text-xs font-bold hover:bg-stone-200 disabled:opacity-60" aria-label="حذف الطلب"><Trash2 className="w-3.5 h-3.5" /></button>
+            <button onClick={() => onAction({ action: 'delete_order', order_id: o.id }, `od-${o.id}`)} disabled={busyId === `od-${o.id}`} className="px-3 py-2 rounded-lg bg-stone-100 text-red-600 text-xs font-bold hover:bg-stone-200 disabled:opacity-60" aria-label={t('deleteOrder')}><Trash2 className="w-3.5 h-3.5" /></button>
           </div>
         </div>
       ))}
@@ -510,7 +512,7 @@ function CommentsAdmin({
   onAction: (payload: Record<string, unknown>, busyKey: string) => Promise<void>;
 }) {
   if (comments.length === 0) {
-    return <EmptyState title="لا توجد تعليقات بعد" />;
+    return <EmptyState title={t('emptyComments')} />;
   }
   return (
     <div className="space-y-3">
@@ -532,7 +534,7 @@ function CommentsAdmin({
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-60"
               >
                 <Eye className="w-3.5 h-3.5" />
-                إظهار
+                {t('show')}
               </button>
             ) : (
               <button
@@ -541,7 +543,7 @@ function CommentsAdmin({
                 className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold border border-amber-200 hover:bg-amber-100 disabled:opacity-60"
               >
                 <EyeOff className="w-3.5 h-3.5" />
-                إخفاء
+                {t('hide')}
               </button>
             )}
             <button
@@ -581,7 +583,7 @@ function CategoriesAdmin({
         className="bg-white rounded-2xl border border-stone-200 p-4 flex flex-wrap gap-3 items-end"
       >
         <label className="block flex-1 min-w-36">
-          <span className="text-xs font-semibold text-stone-600">اسم التصنيف *</span>
+          <span className="text-xs font-semibold text-stone-600">{t('categoryName')}</span>
           <input
             required
             value={newCat.name}
@@ -590,7 +592,7 @@ function CategoriesAdmin({
           />
         </label>
         <label className="block flex-1 min-w-36">
-          <span className="text-xs font-semibold text-stone-600">المعرّف (بالإنجليزية) *</span>
+          <span className="text-xs font-semibold text-stone-600">{t('categorySlug')}</span>
           <input
             required
             dir="ltr"
@@ -601,7 +603,7 @@ function CategoriesAdmin({
           />
         </label>
         <label className="block w-32">
-          <span className="text-xs font-semibold text-stone-600">الترتيب</span>
+          <span className="text-xs font-semibold text-stone-600">{t('sortOrder')}</span>
           <input
             type="number"
             value={newCat.sort_order}
@@ -644,26 +646,26 @@ function CategoriesAdmin({
                   }}
                   className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
                 >
-                  حفظ
+                  {t('save')}
                 </button>
                 <button
                   onClick={() => setEditing('')}
                   className="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600 text-xs font-bold"
                 >
-                  إلغاء
+                  {t('cancel')}
                 </button>
               </>
             ) : (
               <>
                 <span className="font-bold text-sm text-stone-900">{c.name}</span>
                 <span dir="ltr" className="text-[11px] text-stone-400">{c.slug}</span>
-                <span className="text-[11px] text-stone-400">ترتيب: {c.sort_order}</span>
+                <span className="text-[11px] text-stone-400">{t('sortPrefix')} {c.sort_order}</span>
                 <div className="mr-auto flex gap-2">
                   <button
                     onClick={() => { setEditing(c.id); setEditForm({ name: c.name, slug: c.slug }); }}
                     className="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-600 text-xs font-bold hover:bg-stone-200"
                   >
-                    تعديل
+                    {t('edit')}
                   </button>
                   <button
                     onClick={() => onAction({ action: 'delete_category', category_id: c.id }, `cat-${c.id}`)}
@@ -680,7 +682,7 @@ function CategoriesAdmin({
         {categories.length === 0 && (
           <p className="p-6 text-center text-sm text-stone-500">
             <Clock className="w-4 h-4 inline ml-1" />
-            جارٍ تحميل التصنيفات…
+            {t('loadingCategories')}
           </p>
         )}
       </div>
