@@ -6,8 +6,10 @@ import { WILAYAS } from '@/lib/constants';
 import { useRoute, navigate } from '@/lib/router';
 import { SearchBar } from '@/components/Layout';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
+import { useLanguage } from '@/lib/i18n';
 
 export function ListingsPage() {
+  const { t } = useLanguage();
   const { params } = useRoute();
   const search = params.get('q') ?? '';
   const categorySlug = params.get('category') ?? '';
@@ -49,7 +51,7 @@ export function ListingsPage() {
         setCount(res.count);
       })
       .catch(() => {
-        if (!cancelled) setError('تعذر تحميل الإعلانات. حاول مجدداً.');
+        if (!cancelled) setError(t('loadListingsError'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -81,7 +83,7 @@ export function ListingsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-700">
             <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
-            تصفية:
+            {t('filter')}
           </span>
           <button
             onClick={() => setParam('category', '')}
@@ -89,7 +91,7 @@ export function ListingsPage() {
               !categorySlug ? 'bg-emerald-600 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
             }`}
           >
-            الكل
+            {t('all')}
           </button>
           {categories.map((c) => (
             <button
@@ -104,21 +106,21 @@ export function ListingsPage() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-sm font-semibold text-stone-700">الولاية:</label>
+          <label className="text-sm font-semibold text-stone-700">{t('wilaya')}</label>
           <select
             value={wilaya}
             onChange={(e) => setParam('wilaya', e.target.value)}
             className="h-10 px-3 rounded-xl border border-stone-300 bg-white text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
           >
-            <option value="">كل الولايات</option>
+            <option value="">{t('allWilayas')}</option>
             {WILAYAS.map((w) => (
               <option key={w} value={w}>{w}</option>
             ))}
           </select>
           {(search || activeCategory || wilaya) && (
             <span className="text-xs text-stone-500">
-              {search && <>نتائج البحث عن: «{search}» </>}
-              {activeCategory && <>في: {activeCategory.name} </>}
+              {search && <>{t('searchResults')} «{search}» </>}
+              {activeCategory && <>{t('inCategory')} {activeCategory.name} </>}
               {wilaya && <>— {wilaya}</>}
             </span>
           )}
@@ -127,10 +129,10 @@ export function ListingsPage() {
 
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-extrabold text-stone-900">
-          {activeCategory ? activeCategory.name : 'كل الإعلانات'}
+          {activeCategory ? activeCategory.name : t('listings')}
         </h1>
         {!loading && !error && (
-          <span className="text-sm text-stone-500">{count} إعلان</span>
+          <span className="text-sm text-stone-500">{count} {t('adCount')}</span>
         )}
       </div>
 
@@ -147,8 +149,8 @@ export function ListingsPage() {
         <p className="text-center text-sm text-red-600 py-10">{error}</p>
       ) : items.length === 0 ? (
         <EmptyState
-          title="ما لقيناش إعلانات بهاد المواصفات"
-          subtitle="جرّب كلمة بحث أخرى أو غيّر التصنيف / الولاية."
+          title={t('noMatches')}
+          subtitle={t('tryOther')}
         />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
