@@ -19,14 +19,15 @@ export const CategoryIcon = ({ icon, className }: { icon: string; className?: st
   return <Icon className={className} />;
 };
 
-const placeholderImage =
+const createPlaceholderImage = (label: string) =>
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e7e5e4"/><text x="50%" y="50%" font-family="sans-serif" font-size="20" fill="#a8a29e" text-anchor="middle" dominant-baseline="middle">بلا صورة</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e7e5e4"/><text x="50%" y="50%" font-family="sans-serif" font-size="20" fill="#a8a29e" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`,
   );
 
 export function ListingCard({ listing }: { listing: Listing }) {
   const { t } = useLanguage();
+  const placeholderImage = createPlaceholderImage(t('noImage'));
   const image = listing.images?.[0] ?? placeholderImage;
 
   return (
