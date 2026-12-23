@@ -4,13 +4,13 @@ import { fetchCategories, createListing, uploadListingImages } from '@/lib/api';
 import type { Category } from '@/lib/types';
 import { WILAYAS } from '@/lib/constants';
 import { href } from '@/lib/router';
-import { useLanguage } from '@/lib/i18n';
+import { useLanguage, translateWilaya } from '@/lib/i18n';
 
 const MAX_IMAGES = 5;
 const MAX_SIZE_MB = 5;
 
 export function PostAdPage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState({
     title: '',
@@ -160,7 +160,7 @@ export function PostAdPage() {
             >
               <option value="">{t('chooseWilaya')}</option>
               {WILAYAS.map((w) => (
-                <option key={w} value={w}>{w}</option>
+                <option key={w} value={w}>{translateWilaya(w, language)}</option>
               ))}
             </select>
           </label>
