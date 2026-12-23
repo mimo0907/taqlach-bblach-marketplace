@@ -63,6 +63,27 @@ const wilayaNames: Record<string, { fr: string; en: string }> = {
   'غرداية': { fr: 'Ghardaïa', en: 'Ghardaia' }, 'غليزان': { fr: 'Relizane', en: 'Relizane' },
 };
 
+
+const categoryNames: Record<string, { fr: string; en: string }> = {
+  electronics: { fr: 'Électronique', en: 'Electronics' },
+  phones: { fr: 'Téléphones et tablettes', en: 'Phones and tablets' },
+  cars: { fr: 'Voitures et véhicules', en: 'Cars and vehicles' },
+  'real-estate': { fr: 'Immobilier', en: 'Real estate' },
+  furniture: { fr: 'Meubles et maison', en: 'Furniture and home' },
+  fashion: { fr: 'Vêtements et mode', en: 'Clothing and fashion' },
+  kitchen: { fr: 'Cuisine et articles ménagers', en: 'Kitchen and household' },
+  sports: { fr: 'Sport et fitness', en: 'Sports and fitness' },
+  toys: { fr: 'Jouets pour enfants', en: 'Children’s toys' },
+  books: { fr: 'Livres et études', en: 'Books and study' },
+  services: { fr: 'Services', en: 'Services' },
+  other: { fr: 'Autres', en: 'Other' },
+};
+
+export function translateCategory(slug: string, name: string, language: Language) {
+  if (language === 'ar') return name;
+  return categoryNames[slug]?.[language] ?? name;
+}
+
 export function translateWilaya(name: string, language: Language) {
   if (language === 'ar') return name;
   return wilayaNames[name]?.[language] ?? name;
