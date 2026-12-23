@@ -4,7 +4,7 @@ import { fetchCategories, createListing, uploadListingImages } from '@/lib/api';
 import type { Category } from '@/lib/types';
 import { WILAYAS } from '@/lib/constants';
 import { href } from '@/lib/router';
-import { useLanguage, translateWilaya } from '@/lib/i18n';
+import { useLanguage, translateWilaya, translateCategory } from '@/lib/i18n';
 
 const MAX_IMAGES = 5;
 const MAX_SIZE_MB = 5;
@@ -146,7 +146,7 @@ export function PostAdPage() {
             >
               <option value="">{t('chooseCategory')}</option>
               {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+                <option key={c.id} value={c.id}>{translateCategory(c.slug, c.name, language)}</option>
               ))}
             </select>
           </label>
