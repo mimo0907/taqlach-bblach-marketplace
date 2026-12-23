@@ -6,7 +6,7 @@ import { SITE_NAME } from '@/lib/constants';
 import { href, navigate } from '@/lib/router';
 import { SearchBar } from '@/components/Layout';
 import { ListingCard, CategoryIcon, EmptyState } from '@/components/ListingCard';
-import { useLanguage } from '@/lib/i18n';
+import { useLanguage, translateCategory } from '@/lib/i18n';
 
 export function HomePage() {
   const { t } = useLanguage();
@@ -114,7 +114,7 @@ export function HomePage() {
                 <span className="w-11 h-11 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors">
                   <CategoryIcon icon={c.icon} className="w-5 h-5" />
                 </span>
-                <span className="text-xs font-semibold text-stone-700 leading-snug">{c.name}</span>
+                <span className="text-xs font-semibold text-stone-700 leading-snug">{translateCategory(c.slug, c.name, language)}</span>
               </a>
             ))}
           </div>
