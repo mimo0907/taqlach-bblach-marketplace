@@ -6,6 +6,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { Listing } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode } from '@/lib/constants';
 import { href } from '@/lib/router';
+import { useLanguage } from '@/lib/i18n';
 
 const iconMap: Record<string, LucideIcon> = {
   tv: Tv, phone: Smartphone, car: Car, building: Building2, armchair: Armchair,
@@ -25,6 +26,7 @@ const placeholderImage =
   );
 
 export function ListingCard({ listing }: { listing: Listing }) {
+  const { t } = useLanguage();
   const image = listing.images?.[0] ?? placeholderImage;
 
   return (
@@ -66,7 +68,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           </span>
           <span className="inline-flex items-center gap-1 text-emerald-700 font-medium mr-auto">
             <Eye className="w-3 h-3" />
-            التفاصيل
+            {t('details')}
           </span>
         </div>
       </div>
