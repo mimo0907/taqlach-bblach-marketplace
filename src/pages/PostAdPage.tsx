@@ -4,11 +4,13 @@ import { fetchCategories, createListing, uploadListingImages } from '@/lib/api';
 import type { Category } from '@/lib/types';
 import { WILAYAS } from '@/lib/constants';
 import { href } from '@/lib/router';
+import { useLanguage } from '@/lib/i18n';
 
 const MAX_IMAGES = 5;
 const MAX_SIZE_MB = 5;
 
 export function PostAdPage() {
+  const { t } = useLanguage();
   const [categories, setCategories] = useState<Category[]>([]);
   const [form, setForm] = useState({
     title: '',
@@ -70,7 +72,7 @@ export function PostAdPage() {
       });
       setDone(true);
     } catch {
-      setError('تعذر نشر الإعلان. تحقق من الاتصال وحاول مجدداً.');
+      setError(t('postError'));
     } finally {
       setSubmitting(false);
     }
@@ -81,16 +83,16 @@ export function PostAdPage() {
       <div className="max-w-lg mx-auto px-4 py-20 text-center">
         <div className="bg-white rounded-3xl border border-stone-200 p-10 space-y-4 shadow-sm">
           <CheckCircle2 className="w-14 h-14 mx-auto text-emerald-600" />
-          <h1 className="text-xl font-extrabold text-stone-900">تم إرسال إعلانك!</h1>
+          <h1 className="text-xl font-extrabold text-stone-900">{t('doneTitle')}</h1>
           <p className="text-sm text-stone-500 leading-relaxed">
-            إعلانك الآن في انتظار مراجعة الإدارة. بعد الموافقة سيظهر في السوق مباشرة.
+            {t('doneDescription')}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <a
               href={href('/')}
               className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-colors"
             >
-              العودة للرئيسية
+              {t('backHome')}
             </a>
             <button
               onClick={() => {
@@ -100,7 +102,7 @@ export function PostAdPage() {
               }}
               className="px-6 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm hover:bg-stone-200 transition-colors"
             >
-              نشر إعلان آخر
+              {t('postAnother')}
             </button>
           </div>
         </div>
@@ -114,15 +116,15 @@ export function PostAdPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-stone-900">نشر إعلان جديد</h1>
+        <h1 className="text-2xl font-extrabold text-stone-900">{t('postNewTitle')}</h1>
         <p className="text-sm text-stone-500 mt-1">
-          املأ المعلومات وأضف صوراً واضحة — بلا حساب، بلا رسوم.
+          {t('postIntro')}
         </p>
       </div>
 
       <form onSubmit={submit} className="bg-white rounded-2xl border border-stone-200 p-6 space-y-5">
         <label className="block">
-          <span className="text-sm font-semibold text-stone-700">عنوان الإعلان *</span>
+          <span className="text-sm font-semibold text-stone-700">{t('adTitle')}</span>
           <input
             required
             maxLength={120}
@@ -135,28 +137,28 @@ export function PostAdPage() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <label className="block">
-            <span className="text-sm font-semibold text-stone-700">التصنيف *</span>
+            <span className="text-sm font-semibold text-stone-700">{t('category')}</span>
             <select
               required
               value={form.category_id}
               onChange={(e) => setForm({ ...form, category_id: e.target.value })}
               className={inputCls}
             >
-              <option value="">اختر التصنيف…</option>
+              <option value="">{t('chooseCategory')}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
           </label>
           <label className="block">
-            <span className="text-sm font-semibold text-stone-700">الولاية *</span>
+            <span className="text-sm font-semibold text-stone-700">{t('wilayaRequired')}</span>
             <select
               required
               value={form.wilaya}
               onChange={(e) => setForm({ ...form, wilaya: e.target.value })}
               className={inputCls}
             >
-              <option value="">اختر الولاية…</option>
+              <option value="">{t('chooseWilaya')}</option>
               {WILAYAS.map((w) => (
                 <option key={w} value={w}>{w}</option>
               ))}
@@ -165,7 +167,7 @@ export function PostAdPage() {
         </div>
 
         <label className="block">
-          <span className="text-sm font-semibold text-stone-700">السعر (بالدينار) — اتركه فارغاً إن كان قابل للتفاوض</span>
+          <span className="text-sm font-semibold text-stone-700">{t('priceLabel')}</span>
           <input
             type="number"
             min={0}
@@ -178,7 +180,7 @@ export function PostAdPage() {
         </label>
 
         <label className="block">
-          <span className="text-sm font-semibold text-stone-700">وصف المنتج *</span>
+          <span className="text-sm font-semibold text-stone-700">{t('productDescription')}</span>
           <textarea
             required
             rows={5}
@@ -191,7 +193,7 @@ export function PostAdPage() {
         </label>
 
         <div>
-          <span className="text-sm font-semibold text-stone-700">صور المنتج (حتى {MAX_IMAGES} صور)</span>
+          <span className="text-sm font-semibold text-stone-700">{t('imageCount')} {MAX_IMAGES})</span>
           <div className="mt-2 grid grid-cols-3 sm:grid-cols-5 gap-3">
             {previews.map((src, i) => (
               <div key={src} className="relative group aspect-square rounded-xl overflow-hidden border border-stone-200">
@@ -209,7 +211,7 @@ export function PostAdPage() {
             {files.length < MAX_IMAGES && (
               <label className="aspect-square rounded-xl border-2 border-dashed border-stone-300 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/50 transition-colors">
                 <ImagePlus className="w-6 h-6 text-stone-400" />
-                <span className="text-[11px] text-stone-500">أضف صورة</span>
+                <span className="text-[11px] text-stone-500">{t('addImage')}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -223,23 +225,23 @@ export function PostAdPage() {
               </label>
             )}
           </div>
-          <p className="text-[11px] text-stone-400 mt-1.5">JPG أو PNG — أقصى {MAX_SIZE_MB} ميغا للصورة.</p>
+          <p className="text-[11px] text-stone-400 mt-1.5">{t('imageFormat')} {MAX_SIZE_MB} MB par image.</p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
           <label className="block">
-            <span className="text-sm font-semibold text-stone-700">اسمك (البائع) *</span>
+            <span className="text-sm font-semibold text-stone-700">{t('sellerName')}</span>
             <input
               required
               maxLength={80}
-              placeholder="اسمك أو اسم متجرك"
+              placeholder="{t('sellerPlaceholder')}"
               value={form.seller_name}
               onChange={(e) => setForm({ ...form, seller_name: e.target.value })}
               className={inputCls}
             />
           </label>
           <label className="block">
-            <span className="text-sm font-semibold text-stone-700">رقم واتساب / الهاتف *</span>
+            <span className="text-sm font-semibold text-stone-700">{t('sellerPhone')}</span>
             <input
               required
               dir="ltr"
@@ -266,10 +268,10 @@ export function PostAdPage() {
           className="w-full h-12 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          {submitting ? 'جارٍ نشر الإعلان…' : 'إرسال الإعلان للمراجعة'}
+          {submitting ? '{t('submitting')}' : '{t('sendReview')}'}
         </button>
         <p className="text-[11px] text-stone-400 text-center">
-          بالإرسال، أنت توافق على أن الإعلان يخضع لمراجعة الإدارة قبل النشر.
+          {t('consent')}
         </p>
       </form>
     </div>
