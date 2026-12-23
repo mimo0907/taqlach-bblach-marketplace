@@ -1,6 +1,6 @@
 import { Search, ShoppingCart, LayoutDashboard, Menu, X, Store } from 'lucide-react';
 import { useState } from 'react';
-import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants';
+import { SITE_NAME } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { useLanguage } from '@/lib/i18n';
 
@@ -24,7 +24,7 @@ export function Header() {
             </span>
             <span className="leading-tight">
               <span className="block font-bold text-lg text-stone-900">{SITE_NAME}</span>
-              <span className="hidden sm:block text-[11px] text-stone-500">{SITE_TAGLINE}</span>
+              <span className="hidden sm:block text-[11px] text-stone-500">{t('tagline')}</span>
             </span>
           </a>
 
@@ -91,6 +91,7 @@ export function Header() {
 }
 
 export function SearchBar({ initial = '' }: { initial?: string }) {
+  const { t } = useLanguage();
   const [term, setTerm] = useState(initial);
   return (
     <form
@@ -121,6 +122,7 @@ export function SearchBar({ initial = '' }: { initial?: string }) {
 }
 
 export function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="mt-16 bg-stone-900 text-stone-300">
       <div className="max-w-6xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-3">
