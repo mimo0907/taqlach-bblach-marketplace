@@ -7,7 +7,7 @@ import type { Comment, Listing, Order } from '@/lib/types';
 import { formatPrice, formatDate, wilayaCode, whatsappLink } from '@/lib/constants';
 import { href } from '@/lib/router';
 import { ListingCard, EmptyState } from '@/components/ListingCard';
-import { useLanguage, translateWilaya } from '@/lib/i18n';
+import { useLanguage, translateWilaya, translateCategory } from '@/lib/i18n';
 
 interface Props {
   listingId: string;
@@ -146,7 +146,7 @@ export function ListingDetailPage({ listingId }: Props) {
           <>
             <ChevronRight className="w-3 h-3" />
             <a href={href('/listings', { category: listing.category.slug })} className="hover:text-emerald-700">
-              {listing.category.name}
+              {translateCategory(listing.category.slug, listing.category.name, language)}
             </a>
           </>
         )}
