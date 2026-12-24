@@ -117,22 +117,35 @@ Deno.serve(async (req: Request) => {
       // The webhook URL is stored only as a Supabase Edge Function secret.
       // A missing/failed social webhook never rolls back the moderation decision.
       const makeWebhookUrl = Deno.env.get("MAKE_WEBHOOK_URL");
+      const makeWebhookApiKey = Deno.env.get("MAKE_WEBHOOK_API_KEY");
+      const imageUrl = Array.isArray(previousListing?.images)
+        ? previousListing.images.find((image: unknown) => typeof image === "string" && image.startsWith("https://"))
+        : null;
       if (
         status === "approved" &&
         previousListing &&
         previousListing.status !== "approved" &&
-        makeWebhookUrl
+        makeWebhookUrl &&
+        makeWebhookApiKey &&
+        imageUrl
       ) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
         try {
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 8000);
           const webhookResponse = await fetch(makeWebhookUrl, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "x-make-apikey": makeWebhookApiKey,
+            },
             signal: controller.signal,
             body: JSON.stringify({
               event: "listing.approved",
               source: "taqlach-bblach",
+              // Root fields match the Make Facebook/Instagram image and caption mappings.
+              title: previousListing.title,
+              price: previousListing.price,
+              image_url: imageUrl,
               listing: {
                 id: previousListing.id,
                 title: previousListing.title,
@@ -145,12 +158,13 @@ Deno.serve(async (req: Request) => {
               },
             }),
           });
-          clearTimeout(timeout);
           if (!webhookResponse.ok) {
             console.error("Make webhook returned HTTP", webhookResponse.status);
           }
         } catch (webhookError) {
           console.error("Make webhook delivery failed", webhookError);
+        } finally {
+          clearTimeout(timeout);
         }
       }
       return json({ ok: true });
