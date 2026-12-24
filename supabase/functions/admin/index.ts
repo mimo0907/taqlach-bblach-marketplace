@@ -34,9 +34,12 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    // Verify passcode via RPC (includes rate limiting).
+    // Verify passcode via RPC (rate limited per visitor IP).
+    const clientIp = req.headers.get("cf-connecting-ip") ??
+      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
     const { data: ok, error: verifyErr } = await admin.rpc("check_admin_code", {
       provided_code: code,
+      client_ip: clientIp,
     });
     if (verifyErr) return json({ error: "verify_failed" }, 502);
     if (ok !== true) return json({ error: "invalid_code" }, 401);
@@ -97,11 +100,73 @@ Deno.serve(async (req: Request) => {
       if (typeof listing_id !== "string" || !["approved", "pending", "rejected"].includes(status)) {
         return json({ error: "bad_payload" }, 400);
       }
+
+      // Capture the previous state so social sharing only fires on a new approval.
+      const { data: previousListing } = await admin
+        .from("listings")
+        .select("id, title, description, price, wilaya, images, status, created_at")
+        .eq("id", listing_id)
+        .maybeSingle();
+
       const { error } = await admin
         .from("listings")
         .update({ status, rejection_reason: status === "rejected" ? (rejection_reason ?? null) : null })
         .eq("id", listing_id);
       if (error) return json({ error: "update_failed" }, 500);
+
+      // The webhook URL is stored only as a Supabase Edge Function secret.
+      // A missing/failed social webhook never rolls back the moderation decision.
+      const makeWebhookUrl = Deno.env.get("MAKE_WEBHOOK_URL");
+      const makeWebhookApiKey = Deno.env.get("MAKE_WEBHOOK_API_KEY");
+      const imageUrl = Array.isArray(previousListing?.images)
+        ? previousListing.images.find((image: unknown) => typeof image === "string" && image.startsWith("https://"))
+        : null;
+      if (
+        status === "approved" &&
+        previousListing &&
+        previousListing.status !== "approved" &&
+        makeWebhookUrl &&
+        makeWebhookApiKey &&
+        imageUrl
+      ) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        try {
+          const webhookResponse = await fetch(makeWebhookUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-make-apikey": makeWebhookApiKey,
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+              event: "listing.approved",
+              source: "taqlach-bblach",
+              // Root fields match the Make Facebook/Instagram image and caption mappings.
+              title: previousListing.title,
+              price: previousListing.price,
+              image_url: imageUrl,
+              listing: {
+                id: previousListing.id,
+                title: previousListing.title,
+                description: previousListing.description,
+                price: previousListing.price,
+                wilaya: previousListing.wilaya,
+                images: previousListing.images,
+                created_at: previousListing.created_at,
+                url: "https://taqlach-bblach.netlify.app/",
+              },
+            }),
+          });
+          if (!webhookResponse.ok) {
+            console.error("Make webhook returned HTTP", webhookResponse.status);
+          }
+        } catch (webhookError) {
+          console.error("Make webhook delivery failed", webhookError);
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
       return json({ ok: true });
     }
 
